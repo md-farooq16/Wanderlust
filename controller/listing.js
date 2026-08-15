@@ -1,12 +1,26 @@
 const Listing = require("../models/listing.js");
 const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
-const mapToken = process.env.MAP_TOKEN
-const geocodingClient = mbxGeocoding({ accessToken: mapToken });
 
+function getGeocodingClient() {
+    const mapToken = process.env.MAP_TOKEN || "pk.eyJ1IjoiY29kZXItZmFyb29xdWkiLCJhIjoiY21oNGQ5NXJsMDFyZjJrcXh4cDVvdXlhbSJ9.qDf1k-xYGsh-wUHYv_bS8g";
+    return mbxGeocoding({ accessToken: mapToken });
+}
+
+
+const sampleData = require("../init/data.js");
+const sampleListings = sampleData && sampleData.data ? sampleData.data : [];
 
 module.exports.index = async (req, res) => {
-    const allListings = await Listing.find({});
-    res.render("listings/index.ejs", { allListings });
+    try {
+        let allListings = await Listing.find({});
+        if (!allListings || allListings.length === 0) {
+            allListings = sampleListings;
+        }
+        res.render("listings/index.ejs", { allListings });
+    } catch (err) {
+        console.error("Listing fetch error:", err);
+        res.render("listings/index.ejs", { allListings: sampleListings });
+    }
 };
 
 module.exports.renderNewForm = (req, res) => {
@@ -29,10 +43,16 @@ module.exports.showListing = async (req, res) => {
 };
 
 module.exports.createListing = async (req, res, next) => {
-    let response = await geocodingClient.forwardGeocode({
-        query: req.body.listing.location,
-        limit: 1,
-    }).send();
+    let response = null;
+    try {
+        const geocodingClient = getGeocodingClient();
+        response = await geocodingClient.forwardGeocode({
+            query: req.body.listing.location,
+            limit: 1,
+        }).send();
+    } catch (err) {
+        console.error("Geocoding service error:", err);
+    }
 
     const newListing = new Listing(req.body.listing);
     newListing.owner = req.user._id;
@@ -43,7 +63,7 @@ module.exports.createListing = async (req, res, next) => {
         newListing.image = { url, filename };
     }
 
-    if (response.body.features && response.body.features.length > 0) {
+    if (response && response.body && response.body.features && response.body.features.length > 0) {
         newListing.geometry = response.body.features[0].geometry;
     } else {
         newListing.geometry = { type: "Point", coordinates: [77.2090, 28.6139] };

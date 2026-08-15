@@ -49,20 +49,22 @@ app.use(express.static(path.join(__dirname, "public")));
 
 const secret = process.env.SECRET || "wanderlustsecretkey";
 
-const store = MongoStore.create({
-    mongoUrl: dbUrl,
-    crypto: {
-        secret: secret,
-    },
-    touchAfter: 24 * 3600,
-});
+let store;
+if (process.env.ATLASDB_URL || process.env.MONGO_URL || process.env.MONGODB_URI) {
+    store = MongoStore.create({
+        mongoUrl: dbUrl,
+        crypto: {
+            secret: secret,
+        },
+        touchAfter: 24 * 3600,
+    });
 
-store.on("error", (err) => {
-    console.log("ERROR IN MONGO SESSION STORE", err);
-});
+    store.on("error", (err) => {
+        console.log("ERROR IN MONGO SESSION STORE", err);
+    });
+}
 
 const sessionOptions = {
-    store: store,
     secret: secret,
     resave: false,
     saveUninitialized: true,
@@ -72,6 +74,10 @@ const sessionOptions = {
         httpOnly: true,
     },
 };
+
+if (store) {
+    sessionOptions.store = store;
+}
 
 app.use(session(sessionOptions));
 app.use(flash());
