@@ -31,9 +31,12 @@ if (!cached) {
 }
 
 async function connectDB() {
+    if (!dbUrl && process.env.VERCEL) {
+        throw new Error("ATLASDB_URL environment variable is missing on Vercel. Please add ATLASDB_URL to your Vercel Project Settings.");
+    }
     const targetUrl = dbUrl || "mongodb://127.0.0.1:27017/wanderlust";
 
-    if (cached.conn && mongoose.connection.readyState >= 1) {
+    if (cached.conn && mongoose.connection.readyState === 1) {
         return cached.conn;
     }
 
@@ -63,10 +66,12 @@ async function connectDB() {
     return cached.conn;
 }
 
-// Trigger initial connection
-connectDB().catch((err) => {
-    console.error("Initial DB connection failed:", err.message);
-});
+// Trigger initial connection if URL is available or running locally
+if (dbUrl || !process.env.VERCEL) {
+    connectDB().catch((err) => {
+        console.error("Initial DB connection failed:", err.message);
+    });
+}
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
@@ -125,22 +130,28 @@ app.use((req, res, next) => {
     next();
 });
 
-// Middleware to ensure DB connection is ready before executing queries in routes
+// Middleware to ensure DB connection before executing queries in routes that query DB
 app.use(async (req, res, next) => {
-    if (req.path.startsWith('/css') || req.path.startsWith('/js') || req.path.startsWith('/images') || req.path === '/favicon.ico') {
+    if (
+        req.path.startsWith('/css') ||
+        req.path.startsWith('/js') ||
+        req.path.startsWith('/images') ||
+        req.path === '/favicon.ico' ||
+        (req.method === 'GET' && (req.path === '/signup' || req.path === '/login'))
+    ) {
         return next();
     }
+
     try {
         await connectDB();
         next();
     } catch (err) {
-        console.error("DB Connection Middleware Caught Error:", err.message);
+        console.error("Database Connection Error:", err.message);
         if (!dbUrl && process.env.VERCEL) {
-            req.flash("error", "Database URL (ATLASDB_URL) is not configured in Vercel Environment Variables.");
+            return next(new ExpressError(500, "Database Configuration Missing: Please add 'ATLASDB_URL' to your Vercel Project Settings (Environment Variables) and redeploy."));
         } else {
-            req.flash("error", "Database connection timeout. Please check your MongoDB Atlas Network Access (whitelist 0.0.0.0/0).");
+            return next(new ExpressError(500, `Database Connection Failed: ${err.message}. Please verify your MongoDB Atlas credentials and ensure '0.0.0.0/0' (Allow access from anywhere) is enabled in MongoDB Atlas Network Access.`));
         }
-        next(err);
     }
 });
 
