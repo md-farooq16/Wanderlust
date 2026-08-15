@@ -11,7 +11,7 @@ const { saveRedirectUrl } = require("../middleware.js");
 module.exports.getSignUp =  (req, res) => {
     res.render("users/signup.ejs");
 };
-module.exports.postSignUp = async (req, res) => {
+module.exports.postSignUp = async (req, res, next) => {
     try {
         let { username, email, password } = req.body;
         const newUser = new User({ email, username });
@@ -20,9 +20,9 @@ module.exports.postSignUp = async (req, res) => {
             if (err) {
                 return next(err);
             } else {
-                req.flash("success", "Welcome to Wanderlust!");
+                req.flash("success", "Welcome to WanderLust!");
                 let redirectUrl = res.locals.redirectUrl || "/listings"
-                res.redirect(redirectUrl)  ;
+                res.redirect(redirectUrl);
             }
         })
     } catch (e) {

@@ -24,26 +24,49 @@ const userRouter = require("./routes/user.js");
 
 const dbUrl = process.env.ATLASDB_URL || process.env.MONGO_URL || process.env.MONGODB_URI;
 
-let isConnected = false;
-async function connectDB() {
-    if (!dbUrl && process.env.VERCEL) {
-        return;
-    }
-    const targetUrl = dbUrl || "mongodb://127.0.0.1:27017/wanderlust";
-    if (isConnected || mongoose.connection.readyState >= 1) {
-        return;
-    }
-    try {
-        await mongoose.connect(targetUrl, {
-            serverSelectionTimeoutMS: 2000,
-        });
-        isConnected = true;
-        console.log("Connected to DB");
-    } catch (err) {
-        console.error("DB Connection Error:", err.message);
-    }
+// Global connection caching for serverless environments (Vercel)
+let cached = global.mongoose;
+if (!cached) {
+    cached = global.mongoose = { conn: null, promise: null };
 }
-connectDB();
+
+async function connectDB() {
+    const targetUrl = dbUrl || "mongodb://127.0.0.1:27017/wanderlust";
+
+    if (cached.conn && mongoose.connection.readyState >= 1) {
+        return cached.conn;
+    }
+
+    if (!cached.promise) {
+        const opts = {
+            bufferCommands: true,
+            serverSelectionTimeoutMS: 5000,
+        };
+
+        cached.promise = mongoose.connect(targetUrl, opts).then((m) => {
+            console.log("Connected to MongoDB successfully!");
+            return m;
+        }).catch((err) => {
+            console.error("MongoDB Connection Error:", err.message);
+            cached.promise = null; // reset so subsequent requests can retry
+            throw err;
+        });
+    }
+
+    try {
+        cached.conn = await cached.promise;
+    } catch (e) {
+        cached.promise = null;
+        throw e;
+    }
+
+    return cached.conn;
+}
+
+// Trigger initial connection
+connectDB().catch((err) => {
+    console.error("Initial DB connection failed:", err.message);
+});
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
@@ -100,6 +123,25 @@ app.use((req, res, next) => {
     res.locals.errorMsg = req.flash("error");
     res.locals.currentUser = req.user;
     next();
+});
+
+// Middleware to ensure DB connection is ready before executing queries in routes
+app.use(async (req, res, next) => {
+    if (req.path.startsWith('/css') || req.path.startsWith('/js') || req.path.startsWith('/images') || req.path === '/favicon.ico') {
+        return next();
+    }
+    try {
+        await connectDB();
+        next();
+    } catch (err) {
+        console.error("DB Connection Middleware Caught Error:", err.message);
+        if (!dbUrl && process.env.VERCEL) {
+            req.flash("error", "Database URL (ATLASDB_URL) is not configured in Vercel Environment Variables.");
+        } else {
+            req.flash("error", "Database connection timeout. Please check your MongoDB Atlas Network Access (whitelist 0.0.0.0/0).");
+        }
+        next(err);
+    }
 });
 
 app.get("/", (req, res) => {

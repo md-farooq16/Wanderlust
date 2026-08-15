@@ -1,30 +1,156 @@
 <% layout("/layouts/boilerplate") %>
 
-<div class="row mt-3">
-    <h1 class="col-6 offset-4">Login for Airb&b</h1>
-    <div class="col-6 offset-3">
-        <form action="/login" method = "POST" class="needs-validation" novalidate>
-            <div class="mb-3 mt-2">
-            <label for="username" class="form-label">Username</label>
-            <input name="username"
-            type="text"
-            class="form-control"
-            id="username"
-            required />
-            <div class="valid-feedback">Looks good!</div>
+<style>
+    .auth-container {
+        min-height: 70vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2.5rem 1rem;
+    }
+
+    .auth-card {
+        background: #ffffff;
+        border: 1px solid #ebebeb;
+        border-radius: 20px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
+        padding: 2.5rem;
+        max-width: 480px;
+        width: 100%;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .auth-brand-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 54px;
+        height: 54px;
+        background: linear-gradient(135deg, #fe424d 0%, #ff385c 100%);
+        color: white;
+        border-radius: 50%;
+        font-size: 1.6rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 8px 18px rgba(254, 66, 77, 0.28);
+    }
+
+    .auth-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #222222;
+        letter-spacing: -0.5px;
+        margin-bottom: 0.35rem;
+    }
+
+    .auth-subtitle {
+        color: #717171;
+        font-size: 0.95rem;
+    }
+
+    .auth-form .form-label {
+        font-weight: 600;
+        font-size: 0.88rem;
+        color: #333333;
+        margin-bottom: 0.4rem;
+    }
+
+    .auth-form .form-control {
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        border: 1.5px solid #e0e0e0;
+        font-size: 0.95rem;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .auth-form .form-control:focus {
+        border-color: #fe424d;
+        box-shadow: 0 0 0 3px rgba(254, 66, 77, 0.15);
+    }
+
+    .auth-submit-btn {
+        background: linear-gradient(135deg, #fe424d 0%, #e00b41 100%);
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        padding: 0.85rem;
+        font-weight: 600;
+        font-size: 1rem;
+        width: 100%;
+        margin-top: 1.25rem;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+        box-shadow: 0 6px 16px rgba(254, 66, 77, 0.25);
+    }
+
+    .auth-submit-btn:hover {
+        background: linear-gradient(135deg, #e00b41 0%, #c40938 100%);
+        color: #ffffff;
+        box-shadow: 0 8px 20px rgba(254, 66, 77, 0.35);
+        transform: translateY(-1px);
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #f0f0f0;
+        font-size: 0.9rem;
+        color: #717171;
+    }
+
+    .auth-footer a {
+        color: #fe424d;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .auth-footer a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-brand-badge">
+                <i class="fa-regular fa-compass"></i>
+            </div>
+            <h1 class="auth-title">Log In to WanderLust</h1>
+            <p class="auth-subtitle">Welcome back! Please enter your credentials</p>
         </div>
-         <div class="mb-3 mt-2">
-            <label for="password" class="form-label">Password</label>
-            <input name="password"
-            type="password"
-            class="form-control"
-            id="password"
-            required />
-        </div>
-        <div>
-            <button class="btn btn-success me-3">Login</button>
-        </div>
-        
+
+        <form action="/login" method="POST" class="auth-form needs-validation" novalidate>
+            <div class="mb-3">
+                <label for="username" class="form-label">Username</label>
+                <input name="username"
+                       type="text"
+                       class="form-control"
+                       id="username"
+                       placeholder="Enter your username"
+                       required />
+                <div class="invalid-feedback">Please enter your username.</div>
+            </div>
+
+            <div class="mb-4">
+                <label for="password" class="form-label">Password</label>
+                <input name="password"
+                       type="password"
+                       class="form-control"
+                       id="password"
+                       placeholder="Enter your password"
+                       required />
+                <div class="invalid-feedback">Please enter your password.</div>
+            </div>
+
+            <button type="submit" class="auth-submit-btn">Log In</button>
         </form>
+
+        <div class="auth-footer">
+            Don't have an account yet? <a href="/signup">Sign Up for WanderLust</a>
+        </div>
     </div>
 </div>
