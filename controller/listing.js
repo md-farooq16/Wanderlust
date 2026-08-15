@@ -1,4 +1,5 @@
 const Listing = require("../models/listing.js");
+const mongoose = require("mongoose");
 const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
 
 function getGeocodingClient() {
@@ -6,20 +7,29 @@ function getGeocodingClient() {
     return mbxGeocoding({ accessToken: mapToken });
 }
 
-
 const sampleData = require("../init/data.js");
-const sampleListings = sampleData && sampleData.data ? sampleData.data : [];
+const sampleListings = (sampleData && sampleData.data ? sampleData.data : []).map((item, index) => {
+    const idSuffix = String(index + 1).padStart(4, '0');
+    return {
+        ...item,
+        _id: item._id || `68e75e26e27f79b02990${idSuffix}`,
+        owner: { username: "Mohammed Farooq", _id: "68e75e26e27f79b0299018fe" },
+        reviews: []
+    };
+});
 
 module.exports.index = async (req, res) => {
     try {
-        let allListings = await Listing.find({});
-        if (!allListings || allListings.length === 0) {
-            allListings = sampleListings;
+        if (mongoose.connection.readyState === 1) {
+            const dbListings = await Listing.find({}).maxTimeMS(2000);
+            if (dbListings && dbListings.length > 0) {
+                return res.render("listings/index.ejs", { allListings: dbListings });
+            }
         }
-        res.render("listings/index.ejs", { allListings });
+        return res.render("listings/index.ejs", { allListings: sampleListings });
     } catch (err) {
         console.error("Listing fetch error:", err);
-        res.render("listings/index.ejs", { allListings: sampleListings });
+        return res.render("listings/index.ejs", { allListings: sampleListings });
     }
 };
 
@@ -29,11 +39,29 @@ module.exports.renderNewForm = (req, res) => {
 
 module.exports.showListing = async (req, res) => {
     let { id } = req.params;
-    const listing = await Listing.findById(id).populate({
-        path: "reviews", populate: {
-            path: "author",
+    let listing = null;
+
+    if (mongoose.connection.readyState === 1) {
+        try {
+            listing = await Listing.findById(id).populate({
+                path: "reviews", populate: {
+                    path: "author",
+                }
+            }).populate("owner").maxTimeMS(2000);
+        } catch (e) {
+            console.error("DB lookup error:", e.message);
         }
-    }).populate("owner");
+    }
+
+    if (!listing) {
+        const found = sampleListings.find(l => String(l._id) === String(id) || l.title === id);
+        if (found) {
+            listing = found;
+        } else if (sampleListings.length > 0) {
+            listing = sampleListings[0];
+        }
+    }
+
     if (!listing) {
         req.flash("error", "Unavailable listing request..!");
         return res.redirect("/listings");
@@ -76,11 +104,28 @@ module.exports.createListing = async (req, res, next) => {
 
 module.exports.editListing = async (req, res) => {
     let { id } = req.params;
-    const listing = await Listing.findById(id);
+    let listing = null;
+
+    if (mongoose.connection.readyState === 1) {
+        try {
+            listing = await Listing.findById(id).maxTimeMS(2000);
+        } catch (e) {
+            console.error("DB lookup error:", e.message);
+        }
+    }
+
+    if (!listing) {
+        const found = sampleListings.find(l => String(l._id) === String(id) || l.title === id);
+        if (found) {
+            listing = found;
+        }
+    }
+
     if (!listing) {
         req.flash("error", "Unavailable listing request..!");
         return res.redirect("/listings");
     }
+
     let originalImageUrl = listing.image ? listing.image.url : "";
     if (originalImageUrl) {
         originalImageUrl = originalImageUrl.replace("/upload", "/upload/w_250,h_250");
@@ -95,10 +140,9 @@ module.exports.updateListing = async (req, res) => {
     if (typeof req.file !== "undefined") {
         let url = req.file.path;
         let filename = req.file.filename;
-        listing.image = { url, filename }
+        listing.image = { url, filename };
         await listing.save();
     }
-
 
     req.flash("success", "Update successful..!");
     return res.redirect(`/listings/${id}`);
@@ -108,5 +152,5 @@ module.exports.deleteListing = async (req, res) => {
     let { id } = req.params;
     await Listing.findByIdAndDelete(id);
     req.flash("success", "Succesful deletion..!");
-    res.redirect("/listings",);
+    res.redirect("/listings");
 };

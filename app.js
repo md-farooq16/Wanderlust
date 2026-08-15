@@ -22,19 +22,25 @@ const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 
-const dbUrl = process.env.ATLASDB_URL || process.env.MONGO_URL || process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/wanderlust";
+const dbUrl = process.env.ATLASDB_URL || process.env.MONGO_URL || process.env.MONGODB_URI;
 
 let isConnected = false;
 async function connectDB() {
+    if (!dbUrl && process.env.VERCEL) {
+        return;
+    }
+    const targetUrl = dbUrl || "mongodb://127.0.0.1:27017/wanderlust";
     if (isConnected || mongoose.connection.readyState >= 1) {
         return;
     }
     try {
-        await mongoose.connect(dbUrl);
+        await mongoose.connect(targetUrl, {
+            serverSelectionTimeoutMS: 2000,
+        });
         isConnected = true;
         console.log("Connected to DB");
     } catch (err) {
-        console.error("DB Connection Error:", err);
+        console.error("DB Connection Error:", err.message);
     }
 }
 connectDB();
@@ -50,7 +56,7 @@ app.use(express.static(path.join(__dirname, "public")));
 const secret = process.env.SECRET || "wanderlustsecretkey";
 
 let store;
-if (process.env.ATLASDB_URL || process.env.MONGO_URL || process.env.MONGODB_URI) {
+if (dbUrl) {
     store = MongoStore.create({
         mongoUrl: dbUrl,
         crypto: {
@@ -89,10 +95,7 @@ passport.use(new LocalStrategy(User.authenticate()));
 passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
 
-app.use(async (req, res, next) => {
-    if (mongoose.connection.readyState < 1) {
-        await connectDB();
-    }
+app.use((req, res, next) => {
     res.locals.successMsg = req.flash("success");
     res.locals.errorMsg = req.flash("error");
     res.locals.currentUser = req.user;
