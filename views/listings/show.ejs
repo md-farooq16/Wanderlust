@@ -385,7 +385,7 @@
                     <i class="fa-solid fa-user"></i>
                 </div>
                 <div>
-                    <span class="host-name">Hosted by <%= listing.owner.username %></span>
+                    <span class="host-name">Hosted by <%= (listing.owner && listing.owner.username) ? listing.owner.username : "WanderLust Host" %></span>
                     <span class="host-detail">Superhost · 2 years hosting</span>
                 </div>
             </div>
@@ -394,7 +394,7 @@
                 <%= listing.description %>
             </div>
 
-            <% if(currentUser && listing.owner._id.equals(currentUser._id)) { %>
+            <% if(currentUser && listing.owner && (String(listing.owner._id || listing.owner) === String(currentUser._id))) { %>
                 <div class="owner-actions">
                     <a href="/listings/<%= listing._id %>/edit" class="btn-edit">Edit</a>
                     <form action="/listings/<%= listing._id %>?_method=DELETE" method="POST" style="flex: 1;">
@@ -424,7 +424,7 @@
                     </div>
                 <% } %>
 
-                <% if(listing.reviews.length > 0) { %>
+                <% if(listing.reviews && listing.reviews.length > 0) { %>
                     <h2 class="section-title"><%= listing.reviews.length %> Reviews</h2>
                     <div class="reviews-grid">
                         <% for(review of listing.reviews) { %>
@@ -434,13 +434,13 @@
                                         <i class="fa-solid fa-user"></i>
                                     </div>
                                     <div>
-                                        <p class="reviewer-name"><%= review.author.username %></p>
+                                        <p class="reviewer-name"><%= (review.author && review.author.username) ? review.author.username : "Guest" %></p>
                                         <p class="review-date">January 2024</p>
                                     </div>
                                 </div>
                                 <p class="starability-result" data-rating="<%= review.rating %>"></p>
                                 <p class="review-text"><%= review.comment %></p>
-                                <% if(currentUser && review.author._id.equals(currentUser._id)) { %>
+                                <% if(currentUser && review.author && (String(review.author._id || review.author) === String(currentUser._id))) { %>
                                     <form action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE" method="POST">
                                         <button class="delete-review">Delete</button>
                                     </form>

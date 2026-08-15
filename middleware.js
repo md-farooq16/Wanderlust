@@ -22,9 +22,16 @@ module.exports.saveRedirectUrl = (req, res, next) => {
 module.exports.isOwner = async (req, res, next) => {
     let { id } = req.params;
     let listing = await Listing.findById(id);
+    if (!listing) {
+        req.flash("error", "Listing does not exist!");
+        return res.redirect("/listings");
+    }
     
-    if (res.locals.currentUser && !listing.owner._id.equals(res.locals.currentUser._id)) {
-        req.flash("error", "You dont have access to edit!")
+    const ownerId = listing.owner ? String(listing.owner._id || listing.owner) : null;
+    const currentUserId = res.locals.currentUser ? String(res.locals.currentUser._id) : null;
+
+    if (res.locals.currentUser && ownerId !== currentUserId) {
+        req.flash("error", "You don't have permission to edit this listing!");
         return res.redirect(`/listings/${id}`); 
     }
     next();
@@ -51,11 +58,19 @@ module.exports.validateReviews = (req, res, next) => {
 };
 
 module.exports.isAuthor = async (req, res, next) => {
-    let {id, reviewId } = req.params;
+    let { id, reviewId } = req.params;
     let review = await Review.findById(reviewId);
+    if (!review) {
+        req.flash("error", "Review does not exist!");
+        return res.redirect(`/listings/${id}`);
+    }
     
-    if (!review.author._id.equals(res.locals.currentUser._id)) {
-        req.flash("error", "You dont have access to delete!")
+    const authorId = review.author ? String(review.author._id || review.author) : null;
+    const currentUserId = res.locals.currentUser ? String(res.locals.currentUser._id) : null;
+
+    if (res.locals.currentUser && authorId !== currentUserId) {
+        req.flash("error", "You don't have permission to delete this review!");
         return res.redirect(`/listings/${id}`); 
     }
-    next()};
+    next();
+};
