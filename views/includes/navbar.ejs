@@ -1,0 +1,109 @@
+<nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/listings"><i class="fa-regular fa-compass"></i></a>
+    
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    
+    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+      <div class="navbar-nav">
+        <a class="nav-link fw-bold" href="/listings" style="color: #222;">Explore</a>
+      </div>
+
+      <div class="mx-auto d-none d-md-block" style="max-width: 500px; width: 100%;">
+        <div class="search-pill">
+          <div class="search-section">Anywhere</div>
+          <div class="search-divider"></div>
+          <div class="search-section">Any week</div>
+          <div class="search-divider"></div>
+          <div class="search-section guests">Add guests</div>
+          <button class="search-icon-btn">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="navbar-nav ms-auto align-items-center">
+        <a class="nav-link border border-dark rounded-pill px-3 py-1 me-3 small" href="/listings/new">Add your home</a>
+        <% if(!currentUser){ %>
+          <a class="nav-link text-white bg-secondary rounded px-3 me-2" href="/signup" style="font-size: 0.9rem;"><b>Sign Up</b></a>
+          <a class="nav-link text-white bg-secondary rounded px-3" href="/login" style="font-size: 0.9rem;"><b>Log In</b></a>
+        <% } else { %>
+          <a class="nav-link" href="/logout"><b>Log Out</b></a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+  
+  <div class="d-md-none px-3 pb-2">
+    <div class="mobile-search-pill">
+      <i class="fa-solid fa-magnifying-glass text-secondary"></i>
+      <span class="ms-2 text-secondary">Where to?</span>
+    </div>
+  </div>
+</nav>
+
+<style>
+  .search-pill {
+    display: flex;
+    align-items: center;
+    background: white;
+    border: 1px solid #dddddd;
+    border-radius: 40px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05);
+    padding: 8px 8px 8px 16px;
+    height: 48px;
+    transition: box-shadow 0.2s ease;
+  }
+  
+  .search-pill:hover {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+  }
+  
+  .search-section {
+    flex: 1;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: #222;
+    cursor: pointer;
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+  
+  .search-section.guests {
+    color: #717171;
+    font-weight: 400;
+  }
+  
+  .search-divider {
+    width: 1px;
+    height: 24px;
+    background-color: #dddddd;
+  }
+  
+  .search-icon-btn {
+    background: #ff385c;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 8px;
+    cursor: pointer;
+  }
+  
+  .mobile-search-pill {
+    display: flex;
+    align-items: center;
+    background: white;
+    border: 1px solid #dddddd;
+    border-radius: 24px;
+    padding: 12px 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+</style>

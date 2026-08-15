@@ -1,0 +1,365 @@
+<% layout("/layouts/boilerplate") %>
+
+<style>
+  .filters-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    border-bottom: 1px solid #ebebeb;
+    margin: 1.5rem 0 2rem 0;
+    padding-bottom: 0;
+  }
+
+  .filters-container {
+    display: flex;
+    align-items: flex-end;
+    gap: 2rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    flex: 1;
+    padding: 0 2px;
+  }
+  
+  .filters-container::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    opacity: 0.6;
+    cursor: pointer;
+    min-width: 56px;
+    padding: 12px 0;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s ease;
+  }
+
+  .filter:hover {
+    opacity: 1;
+    border-bottom-color: #ddd;
+  }
+
+  .filter.active {
+    opacity: 1;
+    border-bottom-color: #222;
+  }
+
+  .filter i {
+    font-size: 22px;
+    color: #222;
+    line-height: 1;
+  }
+
+  .filter p {
+    font-size: 12px;
+    font-weight: 500;
+    margin: 0;
+    white-space: nowrap;
+    color: #222;
+    letter-spacing: 0.2px;
+  }
+
+  .tax-switch-container {
+    flex-shrink: 0;
+    padding-left: 1.5rem;
+    border-left: 1px solid #ddd;
+  }
+
+  .tax-switch .form-check-input {
+    width: 2.8rem;
+    height: 1.4rem;
+    cursor: pointer;
+  }
+
+  .tax-switch .form-check-label {
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    color: #222;
+    margin-left: 0.5rem;
+  }
+
+  .listing-card {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    margin-bottom: 2.5rem;
+  }
+
+  .listing-card a {
+    display: block;
+  }
+
+  .listing-card .card-img-wrapper {
+    position: relative;
+    width: 100%;
+    padding-top: 66.67%;
+    overflow: hidden;
+    border-radius: 12px;
+    background-color: #f7f7f7;
+    margin-bottom: 12px;
+  }
+
+  .listing-card img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  .listing-card:hover img {
+    transform: scale(1.03);
+  }
+
+  .listing-content {
+    padding: 0;
+  }
+
+  .listing-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+
+  .listing-location {
+    font-size: 15px;
+    font-weight: 600;
+    color: #222;
+    margin: 0;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    padding-right: 8px;
+  }
+
+  .listing-rating {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+    color: #222;
+    font-weight: 400;
+    flex-shrink: 0;
+  }
+
+  .listing-details {
+    font-size: 15px;
+    color: #717171;
+    margin-bottom: 8px;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .listing-price {
+    font-size: 15px;
+    color: #222;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .listing-price strong {
+    font-weight: 600;
+  }
+
+  #tax-info {
+    display: none;
+    color: #717171;
+    font-size: 14px;
+    font-weight: 300;
+    margin-left: 4px;
+  }
+
+  @media (max-width: 768px) {
+    .filters-wrapper {
+      margin: 1rem 0 1.5rem 0;
+      gap: 1rem;
+    }
+    
+    .filters-container {
+      gap: 1.2rem;
+    }
+    
+    .filter {
+      min-width: 48px;
+      padding: 8px 0;
+    }
+    
+    .filter i {
+      font-size: 20px;
+    }
+    
+    .filter p {
+      font-size: 11px;
+    }
+    
+    .tax-switch-container {
+      padding-left: 0.8rem;
+    }
+    
+    .tax-switch .form-check-label {
+      font-size: 11px;
+      max-width: 70px;
+      white-space: normal;
+      line-height: 1.2;
+      margin-left: 0.3rem;
+    }
+
+    .listing-card {
+      margin-bottom: 1.5rem;
+    }
+
+    .listing-location, .listing-details, .listing-price {
+      font-size: 14px;
+    }
+    
+    .listing-card .card-img-wrapper {
+      padding-top: 75%;
+      margin-bottom: 8px;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .listing-card .card-img-wrapper {
+      padding-top: 100%;
+    }
+  }
+</style>
+
+<div class="container">
+  <div class="filters-wrapper">
+    <div class="filters-container">
+      <div class="filter active">
+        <i class="fa-solid fa-fire"></i>
+        <p>Trending</p>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-bed"></i>
+        <p>Rooms</p>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-tractor"></i>
+        <p>Farms</p>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-mountain-sun"></i>
+        <p>Views</p>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-city"></i>
+        <p>Iconic</p>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-water-ladder"></i>
+        <p>Pools</p>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-umbrella-beach"></i>
+        <p>Beach</p>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-water"></i>
+        <p>Lakefront</p>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-campground"></i>
+        <p>Camping</p>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-snowflake"></i>
+        <p>Arctic</p>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-sun"></i>
+        <p>Desert</p>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-tree"></i>
+        <p>Treehouses</p>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-house-chimney"></i>
+        <p>Cabins</p>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-gopuram"></i>
+        <p>Domes</p>
+      </div>
+      <div class="filter">
+        <i class="fa-solid fa-sailboat"></i>
+        <p>Boats</p>
+      </div>
+    </div>
+    
+    <div class="tax-switch-container">
+      <div class="tax-switch">
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" id="taxSwitch">
+          <label class="form-check-label" for="taxSwitch">Display total before taxes</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    <% for (let listing of allListings) { %>
+      <div class="col">
+        <div class="listing-card">
+          <a href="/listings/<%= listing._id %>" class="text-decoration-none">
+            <div class="card-img-wrapper">
+              <img src="<%= listing.image.url %>" alt="<%= listing.title %>">
+            </div>
+            
+            <div class="listing-content">
+              <div class="listing-header">
+                <h3 class="listing-location"><%= listing.location %>, <%= listing.country %></h3>
+                <div class="listing-rating">
+                  <i class="fa-solid fa-star" style="font-size: 10px;"></i>
+                  <span>4.9</span>
+                </div>
+              </div>
+              
+              <p class="listing-details"><%= listing.title %></p>
+              
+              <div class="listing-price">
+                <strong>&#8377;<%= listing.price.toLocaleString("en-IN") %></strong> night
+                <span id="tax-info">+18% GST</span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<script>
+  document.getElementById('taxSwitch')?.addEventListener('change', function() {
+    const taxInfos = document.querySelectorAll('#tax-info');
+    taxInfos.forEach(info => {
+      info.style.display = this.checked ? 'inline' : 'none';
+    });
+  });
+
+  document.querySelectorAll('.filter').forEach(filter => {
+    filter.addEventListener('click', function() {
+      document.querySelectorAll('.filter').forEach(f => f.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
