@@ -16,10 +16,186 @@
     <script src="https://api.mapbox.com/mapbox-gl-js/v3.15.0/mapbox-gl.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+
+        /* Wanderlust Modern Preloader */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #ffffff;
+            z-index: 9999999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.5s ease;
+        }
+
+        #preloader.preloader-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .preloader-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .preloader-logo-wrapper {
+            position: relative;
+            width: 90px;
+            height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.25rem;
+        }
+
+        .preloader-icon {
+            width: 68px;
+            height: 68px;
+            background: linear-gradient(135deg, #ff385c 0%, #e00b41 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px rgba(255, 56, 92, 0.35);
+            z-index: 2;
+            animation: preloaderIconPulse 2s ease-in-out infinite;
+        }
+
+        .preloader-icon i {
+            color: #ffffff;
+            font-size: 2.2rem;
+            animation: preloaderCompassRotate 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        .preloader-pulse-ring,
+        .preloader-pulse-ring-2 {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 56, 92, 0.4);
+            animation: preloaderPulseRing 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        .preloader-pulse-ring-2 {
+            animation-delay: 0.6s;
+        }
+
+        .preloader-brand {
+            font-size: 1.65rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #222222;
+            margin: 0 0 0.85rem 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #222222 30%, #ff385c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .preloader-bar-container {
+            width: 140px;
+            height: 4px;
+            background: #f0f0f0;
+            border-radius: 99px;
+            overflow: hidden;
+            margin-bottom: 0.75rem;
+            position: relative;
+        }
+
+        .preloader-bar {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff385c, #ff708a, #ff385c);
+            background-size: 200% 100%;
+            border-radius: 99px;
+            animation: preloaderProgressShine 1.5s ease-in-out infinite;
+        }
+
+        .preloader-text {
+            font-size: 0.85rem;
+            color: #717171;
+            font-weight: 500;
+            margin: 0;
+            letter-spacing: 0.2px;
+        }
+
+        .preloader-text .dots::after {
+            content: '';
+            display: inline-block;
+            animation: preloaderAnimatedDots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes preloaderCompassRotate {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(45deg); }
+            50% { transform: rotate(-30deg); }
+            75% { transform: rotate(15deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        @keyframes preloaderIconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes preloaderPulseRing {
+            0% {
+                width: 68px;
+                height: 68px;
+                opacity: 0.9;
+            }
+            100% {
+                width: 110px;
+                height: 110px;
+                opacity: 0;
+            }
+        }
+
+        @keyframes preloaderProgressShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        @keyframes preloaderAnimatedDots {
+            0%, 20% { content: ''; }
+            40% { content: '.'; }
+            60% { content: '..'; }
+            80%, 100% { content: '...'; }
+        }
     </style>
 </head>
 
 <body>
+    <!-- Premium Wanderlust Preloader -->
+    <div id="preloader">
+        <div class="preloader-content">
+            <div class="preloader-logo-wrapper">
+                <div class="preloader-pulse-ring"></div>
+                <div class="preloader-pulse-ring-2"></div>
+                <div class="preloader-icon">
+                    <i class="fa-regular fa-compass"></i>
+                </div>
+            </div>
+            <h2 class="preloader-brand">WanderLust</h2>
+            <div class="preloader-bar-container">
+                <div class="preloader-bar"></div>
+            </div>
+            <p class="preloader-text">Finding unforgettable stays<span class="dots"></span></p>
+        </div>
+    </div>
+
     <%- include("../includes/navbar.ejs") %>
         <div class="container">
             <%- include("../includes/flash.ejs") %>
@@ -31,6 +207,24 @@
                 integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q"
                 crossorigin="anonymous"></script>
             <script src="/js/script.js"></script>
+
+            <script>
+                // Hide preloader smoothly on page load
+                function hidePreloader() {
+                    const preloader = document.getElementById('preloader');
+                    if (preloader && !preloader.classList.contains('preloader-hidden')) {
+                        preloader.classList.add('preloader-hidden');
+                        setTimeout(() => {
+                            preloader.style.display = 'none';
+                        }, 500);
+                    }
+                }
+
+                window.addEventListener('load', hidePreloader);
+                document.addEventListener('DOMContentLoaded', () => {
+                    setTimeout(hidePreloader, 800);
+                });
+            </script>
 
 </body>
 
