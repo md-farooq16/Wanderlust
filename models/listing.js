@@ -12,10 +12,26 @@ const listingSchema = new Schema({
     filename: String,
     url: String,
   },
-  subImages: [String],
   price: Number,
   location: String,
   country: String,
+  category: {
+    type: String,
+    enum: [
+      "trending",
+      "rooms",
+      "iconic cities",
+      "mountains",
+      "castles",
+      "amazing pools",
+      "camping",
+      "farms",
+      "arctic",
+      "beachfront",
+      "luxury"
+    ],
+    default: "trending"
+  },
   reviews:[
     {
       type: Schema.Types.ObjectId,
@@ -35,6 +51,7 @@ const listingSchema = new Schema({
       type:[Number],
     },
   }
+
 });
 
 listingSchema.post("findOneAndDelete", async(listing) => {

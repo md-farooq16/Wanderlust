@@ -22,6 +22,7 @@ const User = require("./models/user.js");
 const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
+const bookingRouter = require("./routes/booking.js");
 
 const dbUrl = process.env.ATLASDB_URL || process.env.MONGO_URL || process.env.MONGODB_URI;
 
@@ -162,7 +163,16 @@ app.get("/", (req, res) => {
 
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
+app.use("/bookings", bookingRouter);
 app.use("/", userRouter);
+
+app.get("/privacy", (req, res) => {
+    res.render("pages/privacy.ejs");
+});
+
+app.get("/terms", (req, res) => {
+    res.render("pages/terms.ejs");
+});
 
 app.all(/.*/, (req, res, next) => {
     next(new ExpressError(404, "Page not Found"));
@@ -181,3 +191,4 @@ if (process.env.NODE_ENV !== "production" || !process.env.VERCEL) {
 }
 
 module.exports = app;
+

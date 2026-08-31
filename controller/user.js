@@ -20,9 +20,9 @@ module.exports.postSignUp = async (req, res, next) => {
             if (err) {
                 return next(err);
             } else {
-                req.flash("success", "Welcome to WanderLust!");
+                req.flash("success", "Welcome to Wanderlust!");
                 let redirectUrl = res.locals.redirectUrl || "/listings"
-                res.redirect(redirectUrl);
+                res.redirect(redirectUrl)  ;
             }
         })
     } catch (e) {
@@ -36,7 +36,7 @@ module.exports.getLogIn = (req, res) => {
     res.render("users/login.ejs");
 };
 module.exports.postLogIn = async (req, res) => {
-    req.flash("success", "Welcome back to WanderLust!");
+    req.flash("success", "Welcome back to Wanderlust!");
     let redirectUrl = res.locals.redirectUrl || "/listings"
     res.redirect(redirectUrl);
 };
@@ -47,7 +47,7 @@ module.exports.logout = (req, res, next) => {
         if (err) {
             return next(err);
         } else {
-            req.flash("success", "You have been logged out Successfully..!")
+            req.flash("success", "You have been logged out successfully!")
             res.redirect("/listings");
         }
     })

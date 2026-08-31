@@ -18,7 +18,7 @@ router
 router
     .route("/login")
     .get(userController.getLogIn)
-    .post(passport.authenticate("local",
+    .post(saveRedirectUrl, passport.authenticate("local",
     {
         failureRedirect: "/login",
         failureFlash: true,

@@ -1,221 +1,73 @@
 <% layout("/layouts/boilerplate") %>
 
-<style>
-    .edit-container {
-        max-width: 800px;
-        margin: 0 auto;
-        padding: 32px 24px;
-    }
-
-    .edit-header {
-        font-size: 32px;
-        font-weight: 600;
-        color: #222;
-        margin-bottom: 32px;
-        text-align: center;
-    }
-
-    .form-section {
-        background: white;
-        border-radius: 12px;
-        padding: 0;
-    }
-
-    .form-group {
-        margin-bottom: 24px;
-    }
-
-    .form-label {
-        display: block;
-        font-size: 14px;
-        font-weight: 600;
-        color: #222;
-        margin-bottom: 8px;
-    }
-
-    .form-control {
-        width: 100%;
-        padding: 12px 16px;
-        border: 1px solid #ddd;
-        border-radius: 8px;
-        font-size: 16px;
-        color: #222;
-        background: white;
-        transition: border-color 0.2s;
-    }
-
-    .form-control:focus {
-        outline: none;
-        border-color: #222;
-    }
-
-    textarea.form-control {
-        resize: vertical;
-        min-height: 120px;
-    }
-
-    .image-preview-section {
-        margin-bottom: 24px;
-    }
-
-    .image-preview-label {
-        font-size: 14px;
-        font-weight: 600;
-        color: #222;
-        margin-bottom: 12px;
-        display: block;
-    }
-
-    .current-image {
-        width: 100%;
-        max-width: 300px;
-        height: 200px;
-        object-fit: cover;
-        border-radius: 12px;
-        margin-bottom: 16px;
-    }
-
-    .file-input-wrapper {
-        position: relative;
-        overflow: hidden;
-        display: inline-block;
-        width: 100%;
-    }
-
-    .file-input-wrapper input[type=file] {
-        position: absolute;
-        left: 0;
-        top: 0;
-        opacity: 0;
-        cursor: pointer;
-        width: 100%;
-        height: 100%;
-    }
-
-    .file-input-label {
-        display: block;
-        padding: 12px 16px;
-        border: 2px dashed #ddd;
-        border-radius: 8px;
-        text-align: center;
-        color: #717171;
-        cursor: pointer;
-        transition: border-color 0.2s;
-    }
-
-    .file-input-wrapper:hover .file-input-label {
-        border-color: #222;
-        color: #222;
-    }
-
-    .form-row {
-        display: grid;
-        grid-template-columns: 1fr 2fr;
-        gap: 16px;
-    }
-
-    .btn-update {
-        background: #222;
-        color: white;
-        border: none;
-        padding: 16px 32px;
-        border-radius: 8px;
-        font-size: 16px;
-        font-weight: 600;
-        cursor: pointer;
-        width: 100%;
-        margin-top: 16px;
-        transition: background 0.2s;
-    }
-
-    .btn-update:hover {
-        background: #000;
-    }
-
-    .valid-feedback {
-        color: #008a05;
-        font-size: 14px;
-        margin-top: 6px;
-        display: none;
-    }
-
-    .was-validated .form-control:valid ~ .valid-feedback {
-        display: block;
-    }
-
-    .invalid-feedback {
-        color: #c13515;
-        font-size: 14px;
-        margin-top: 6px;
-        display: none;
-    }
-
-    .was-validated .form-control:invalid ~ .invalid-feedback {
-        display: block;
-    }
-
-    @media (max-width: 768px) {
-        .form-row {
-            grid-template-columns: 1fr;
-        }
-    }
-</style>
-
-<div class="edit-container">
-    <h1 class="edit-header">Edit your Listing</h1>
-    
-    <div class="form-section">
-        <form method="POST" action="/listings/<%=listing._id%>?_method=PUT" novalidate class="needs-validation" enctype="multipart/form-data">
-            
-            <div class="form-group">
-                <label for="title" class="form-label">Title</label>
-                <input name="listing[title]" id="title" value="<%=listing.title %>" type="text" class="form-control" required placeholder="Enter a catchy title">
-                <div class="valid-feedback">Looks good!</div>
-                <div class="invalid-feedback">Please provide a title</div>
-            </div>
-
-            <div class="form-group">
-                <label for="description" class="form-label">Description</label>
-                <textarea name="listing[description]" id="description" class="form-control" required placeholder="Describe your place"><%=listing.description %></textarea>
-                <div class="invalid-feedback">Please provide a description</div>
-            </div>
-
-            <div class="form-group image-preview-section">
-                <span class="image-preview-label">Current Image</span>
-                <img src="<%= originalImageUrl %>" alt="Current listing image" class="current-image">
-                
-                <div class="file-input-wrapper">
-                    <div class="file-input-label">
-                        <i class="fa-solid fa-cloud-arrow-up" style="margin-right: 8px;"></i>
-                        Click to upload new image
+    <body>
+        <div class="row">
+            <div class="col-8 offset-2">
+                <h3 class="text-center pt-2">Edit your Listing</h3>
+                <form method="POST" action="/listings/<%=listing._id%>?_method=PUT" novalidate class="needs-validation" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Title</label>
+                        <input name="listing[title]" value="<%=listing.title %>" type="text" class="form-control" required>
+                        <div class="valid-feedback">Looks good!</div>
                     </div>
-                    <input name="listing[image]" type="file" accept="image/*">
-                </div>
-            </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea name="listing[description]" class="form-control" required><%=listing.description %></textarea>
+                        <div class="invalid-feedback">Missing Description!</div>
+                    </div>
 
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="price" class="form-label">Price per night</label>
-                    <input name="listing[price]" id="price" value="<%=listing.price %>" type="number" class="form-control" required placeholder="₹">
-                    <div class="invalid-feedback">Invalid price</div>
-                </div>
-                
-                <div class="form-group">
-                    <label for="country" class="form-label">Country</label>
-                    <input name="listing[country]" id="country" value="<%=listing.country %>" type="text" class="form-control" required placeholder="e.g., United States">
-                    <div class="invalid-feedback">Invalid country name</div>
-                </div>
-            </div>
+                    <div class="mb-2">
+                        <h6 ><b>Existing Image</b></h6>
+                        <img src="<%= originalImageUrl %>" alt="" style="width: 250px; height: 250px; object-fit: cover;">
+                    </div>
 
-            <div class="form-group">
-                <label for="location" class="form-label">Location</label>
-                <input name="listing[location]" id="location" value="<%=listing.location %>" type="text" class="form-control" required placeholder="e.g., Malibu">
-                <div class="invalid-feedback">Invalid location</div>
-            </div>
+                    <div class="mb-3">
+                        <label for="image" class="form-label">Upload new Image</label>
+                        <input name="listing[image]" type="file" class="form-control">
+                    </div>
 
-            <button type="submit" class="btn-update">Update Listing</button>
+                    <div class="row">
+                        <div class="mb-3 col-md-4">
+                            <label for="price" class="form-label">Pricing</label>
+                            <input name="listing[price]" value="<%=listing.price %>" type="number" class="form-control" required>
+                            <div class="invalid-feedback">Invalid Price!</div>
+                        </div>
+                        <div class="mb-3 col-md-8">
+                            <label for="country" class="form-label">Country</label>
+                            <input name="listing[country]" value="<%=listing.country %>" type="text"
+                                class="form-control" required>
+                                <div class="invalid-feedback">Invalid Country name!</div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="mb-3 col-md-6">
+                            <label for="location" class="form-label">Location</label>
+                            <input name="listing[location]" value="<%=listing.location %>" type="text" class="form-control" required>
+                            <div class="invalid-feedback">Invalid Location!</div>
+                        </div>
+                        <div class="mb-3 col-md-6">
+                            <label for="category" class="form-label">Category</label>
+                            <select name="listing[category]" class="form-select" required>
+                                <option value="trending" <%= listing.category === 'trending' ? 'selected' : '' %>>Trending</option>
+                                <option value="rooms" <%= listing.category === 'rooms' ? 'selected' : '' %>>Rooms</option>
+                                <option value="iconic cities" <%= listing.category === 'iconic cities' ? 'selected' : '' %>>Iconic Cities</option>
+                                <option value="mountains" <%= listing.category === 'mountains' ? 'selected' : '' %>>Mountains</option>
+                                <option value="castles" <%= listing.category === 'castles' ? 'selected' : '' %>>Castles</option>
+                                <option value="amazing pools" <%= listing.category === 'amazing pools' ? 'selected' : '' %>>Amazing Pools</option>
+                                <option value="camping" <%= listing.category === 'camping' ? 'selected' : '' %>>Camping</option>
+                                <option value="farms" <%= listing.category === 'farms' ? 'selected' : '' %>>Farms</option>
+                                <option value="arctic" <%= listing.category === 'arctic' ? 'selected' : '' %>>Arctic</option>
+                                <option value="beachfront" <%= listing.category === 'beachfront' ? 'selected' : '' %>>Beachfront</option>
+                                <option value="luxury" <%= listing.category === 'luxury' ? 'selected' : '' %>>Luxury</option>
+                            </select>
+                        </div>
+                    </div>
+                    <br>
+                    <div class="mb-3">
+                        <button class="btn btn-dark edit-btn">Update Listing</button>
+                    </div>
+            </div>
+        </div>
         </form>
-    </div>
-</div>
-
-<script src="/js/script.js"></script>
+    </body>

@@ -13,21 +13,21 @@ const listingController = require("../controller/listing.js")
 router
     .route("/")
     .get(wrapAsync(listingController.index))
-    .post(isLoggedIn, validateListing, upload.single('listing[image]'), wrapAsync(listingController.createListing))
+    .post(isLoggedIn, upload.single('listing[image]'), validateListing, wrapAsync(listingController.createListing))
 
 router.get("/new", isLoggedIn, listingController.renderNewForm
 );
 
 router
     .route("/:id")
-    .get(isLoggedIn, wrapAsync(listingController.showListing))
-    .put(isLoggedIn, isOwner, validateListing,upload.single('listing[image]'),
+    .get(wrapAsync(listingController.showListing))
+    .put(isLoggedIn, isOwner, upload.single('listing[image]'), validateListing,
         wrapAsync(listingController.updateListing))
     .delete(isLoggedIn, isOwner,
         wrapAsync(listingController.deleteListing))
 
 
-router.get("/:id/edit", isLoggedIn,
+router.get("/:id/edit", isLoggedIn, isOwner,
     wrapAsync(listingController.editListing));
 
 module.exports = router;

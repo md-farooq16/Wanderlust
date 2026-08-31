@@ -1,112 +1,81 @@
-<nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
-  <div class="container-fluid">
-    <a class="navbar-brand d-flex align-items-center gap-2" href="/listings">
-      <i class="fa-regular fa-compass" style="color: #fe424d; font-size: 1.6rem;"></i>
-      <span class="fw-bold" style="color: #fe424d; font-size: 1.25rem; letter-spacing: -0.5px;">WanderLust</span>
+<nav class="navbar navbar-expand-md bg-white border-bottom sticky-top shadow-sm py-2">
+  <div class="container-fluid px-3 px-md-4">
+    <!-- Brand Logo and Name -->
+    <a class="navbar-brand d-flex align-items-center me-3" href="/listings">
+      <i class="fa-regular fa-compass brand-icon me-2"></i>
+      <span class="brand-title">Wanderlust</span>
     </a>
-    
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    
-    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-      <div class="navbar-nav">
-        <a class="nav-link fw-bold" href="/listings" style="color: #222;">Explore</a>
-      </div>
 
-      <div class="mx-auto d-none d-md-block" style="max-width: 500px; width: 100%;">
-        <div class="search-pill">
-          <div class="search-section">Anywhere</div>
-          <div class="search-divider"></div>
-          <div class="search-section">Any week</div>
-          <div class="search-divider"></div>
-          <div class="search-section guests">Add guests</div>
-          <button class="search-icon-btn">
+    <!-- Center Search Bar -->
+    <div class="navbar-nav search-bar-container d-none d-lg-block mx-auto">
+      <form action="/listings" method="GET" class="d-flex align-items-center search-form">
+        <div class="input-group search-input-group">
+          <input type="text" name="search" class="form-control search-input" placeholder="Search by city, country, or stay..." value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>">
+          <button class="btn search-btn" type="submit">
             <i class="fa-solid fa-magnifying-glass"></i>
           </button>
         </div>
+      </form>
+    </div>
+
+    <!-- Mobile Toggler -->
+    <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Collapsible Menu -->
+    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+      <!-- Mobile search bar -->
+      <div class="d-lg-none my-2">
+        <form action="/listings" method="GET" class="d-flex">
+          <input type="text" name="search" class="form-control form-control-sm me-2" placeholder="Search stays..." value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>">
+          <button class="btn btn-sm btn-outline-danger" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </form>
       </div>
 
-      <div class="navbar-nav ms-auto align-items-center">
-        <a class="nav-link border border-dark rounded-pill px-3 py-1 me-3 small" href="/listings/new">Add your home</a>
+      <div class="navbar-nav ms-auto align-items-md-center">
+        <!-- Currency Selector Dropdown -->
+        <div class="nav-item me-md-2 my-1 my-md-0">
+          <div class="currency-dropdown-wrap d-flex align-items-center">
+            <i class="fa-solid fa-globe text-secondary me-1"></i>
+            <select id="currencySelector" class="form-select form-select-sm currency-select" aria-label="Currency selector">
+              <option value="INR" selected>INR (₹)</option>
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="AED">AED (د.إ)</option>
+              <option value="CAD">CAD ($)</option>
+            </select>
+          </div>
+        </div>
+
+        <a class="nav-link px-2" href="/listings">Explore</a>
+        <a class="nav-link px-2" href="/listings/new">Host your home</a>
+
         <% if(!currentUser){ %>
-          <a class="nav-link text-white bg-secondary rounded px-3 me-2" href="/signup" style="font-size: 0.9rem;"><b>Sign Up</b></a>
-          <a class="nav-link text-white bg-secondary rounded px-3" href="/login" style="font-size: 0.9rem;"><b>Log In</b></a>
-        <% } else { %>
-          <a class="nav-link" href="/logout"><b>Log Out</b></a>
+          <a class="nav-link px-2" href="/login">Log In</a>
+          <a class="btn btn-danger btn-sm text-white ms-md-2 px-3 signup-btn" href="/signup">Sign Up</a>
+        <% } %>
+
+        <% if(currentUser){ %>
+          <!-- User Options Dropdown -->
+          <div class="nav-item dropdown ms-md-2">
+            <a class="nav-link dropdown-toggle d-flex align-items-center py-1 px-2 border rounded-pill user-menu-btn" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="fa-solid fa-bars me-2 text-secondary"></i>
+              <i class="fa-solid fa-circle-user text-dark fs-5"></i>
+              <span class="ms-2 fw-semibold d-none d-md-inline"><%= currentUser.username %></span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+              <li class="dropdown-header">Signed in as <b><%= currentUser.username %></b></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="/bookings"><i class="fa-solid fa-calendar-check me-2 text-danger"></i>My Bookings</a></li>
+              <li><a class="dropdown-item" href="/listings/new"><i class="fa-solid fa-plus me-2 text-secondary"></i>Add New Listing</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="/logout"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i>Log Out</a></li>
+            </ul>
+          </div>
         <% } %>
       </div>
     </div>
   </div>
-  
-  <div class="d-md-none px-3 pb-2">
-    <div class="mobile-search-pill">
-      <i class="fa-solid fa-magnifying-glass text-secondary"></i>
-      <span class="ms-2 text-secondary">Where to?</span>
-    </div>
-  </div>
 </nav>
-
-<style>
-  .search-pill {
-    display: flex;
-    align-items: center;
-    background: white;
-    border: 1px solid #dddddd;
-    border-radius: 40px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05);
-    padding: 8px 8px 8px 16px;
-    height: 48px;
-    transition: box-shadow 0.2s ease;
-  }
-  
-  .search-pill:hover {
-    box-shadow: 0 2px 4px rgba(0,0,0,0.12);
-  }
-  
-  .search-section {
-    flex: 1;
-    text-align: center;
-    font-size: 14px;
-    font-weight: 600;
-    color: #222;
-    cursor: pointer;
-    padding: 0 12px;
-    white-space: nowrap;
-  }
-  
-  .search-section.guests {
-    color: #717171;
-    font-weight: 400;
-  }
-  
-  .search-divider {
-    width: 1px;
-    height: 24px;
-    background-color: #dddddd;
-  }
-  
-  .search-icon-btn {
-    background: #ff385c;
-    color: white;
-    border: none;
-    border-radius: 50%;
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-left: 8px;
-    cursor: pointer;
-  }
-  
-  .mobile-search-pill {
-    display: flex;
-    align-items: center;
-    background: white;
-    border: 1px solid #dddddd;
-    border-radius: 24px;
-    padding: 12px 16px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
-  }
-</style>

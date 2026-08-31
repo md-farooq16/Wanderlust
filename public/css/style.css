@@ -1,136 +1,360 @@
+/* Wanderlust Global Stylesheet */
+:root {
+    --primary-brand: #fe424d;
+    --primary-dark: #e0313c;
+    --text-main: #222222;
+    --text-muted: #717171;
+    --bg-light: #f7f7f7;
+    --border-color: #ebebeb;
+    --card-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+
 body {
     font-family: "Plus Jakarta Sans", sans-serif;
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    color: var(--text-main);
+    background-color: #ffffff;
 }
 
 .container {
     flex: 1;
 }
 
+/* Brand Navbar */
 .navbar {
-    height: 5rem;
-    background-color: white;
+    background-color: #ffffff;
+    min-height: 4.8rem;
+    transition: all 0.2s ease-in-out;
 }
 
-.fa-compass {
-    color: #fe424d;
+.brand-icon {
+    color: var(--primary-brand);
     font-size: 2rem;
 }
 
+.brand-title {
+    font-weight: 800;
+    font-size: 1.45rem;
+    color: var(--primary-brand);
+    letter-spacing: -0.5px;
+}
+
 .nav-link {
-    color: #222222 !important;
-    font-weight: 400;
+    color: var(--text-main) !important;
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: color 0.15s ease;
 }
 
-
-.f-info-links a {
-    text-decoration: none;
-    color: #222222;
-    padding-right: 5px;
+.nav-link:hover {
+    color: var(--primary-brand) !important;
 }
 
-.f-info-links a:hover {
-    text-decoration: underline;
-}
-
-.f-info-links,
-.f-info-socials,
-.f-info-brand {
+/* Search Bar in Navbar */
+.search-bar-container {
+    max-width: 420px;
     width: 100%;
 }
 
-.f-info-socials i {
-    margin-right: 1rem;
-    font-size: 1.3rem;
+.search-input-group {
+    border: 1px solid #dddddd;
+    border-radius: 40px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    overflow: hidden;
+    transition: box-shadow 0.2s ease;
 }
 
-.f-info {
-    text-align: center;
-    background-color: #ebebeb;
-    height: 8rem;
+.search-input-group:hover,
+.search-input-group:focus-within {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.search-input {
+    border: none;
+    padding-left: 1.2rem;
+    font-size: 0.9rem;
+    background: transparent;
+}
+
+.search-input:focus {
+    box-shadow: none;
+    outline: none;
+}
+
+.search-btn {
+    background-color: var(--primary-brand);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    margin: 4px 6px;
+    width: 32px;
+    height: 32px;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
+    font-size: 0.8rem;
+    transition: background-color 0.2s;
 }
 
+.search-btn:hover {
+    background-color: var(--primary-dark);
+    color: white;
+}
 
+/* Currency Selector */
+.currency-dropdown-wrap {
+    background: #f8f9fa;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 2px 8px;
+}
 
+.currency-select {
+    border: none;
+    background: transparent;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #333;
+    cursor: pointer;
+    padding-right: 1.5rem;
+}
+
+.currency-select:focus {
+    box-shadow: none;
+}
+
+.user-menu-btn {
+    background-color: #ffffff;
+    transition: box-shadow 0.2s;
+}
+
+.user-menu-btn:hover {
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+}
+
+.signup-btn {
+    background-color: var(--primary-brand) !important;
+    border-color: var(--primary-brand) !important;
+    border-radius: 20px;
+}
+
+.signup-btn:hover {
+    background-color: var(--primary-dark) !important;
+}
+
+/* Category Filter Horizontal Bar */
+.filters-container-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    border-bottom: 1px solid #f0f0f0;
+    padding-bottom: 0.75rem;
+}
+
+.filters-scroll {
+    overflow-x: auto;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE */
+    flex: 1;
+}
+
+.filters-scroll::-webkit-scrollbar {
+    display: none; /* Chrome/Safari */
+}
+
+#filters {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    white-space: nowrap;
+    padding: 0.25rem 0;
+}
+
+.filter-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 500;
+    opacity: 0.75;
+    transition: opacity 0.2s, color 0.2s, border-bottom 0.2s;
+    border-bottom: 2px solid transparent;
+    padding-bottom: 6px;
+    cursor: pointer;
+}
+
+.filter-item i {
+    font-size: 1.35rem;
+    margin-bottom: 0.35rem;
+}
+
+.filter-item:hover,
+.active-filter {
+    opacity: 1;
+    color: var(--text-main);
+    border-bottom: 2px solid var(--text-main);
+}
+
+.tax-toggle {
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 0.6rem 1rem;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    background-color: #fafafa;
+}
+
+/* Listing Cards */
 .listing-card {
     border: none !important;
-    margin-bottom: 2rem;
+    background: transparent;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.card-img-top {
-    border-radius: 1rem !important;
-    width: 100% !important;
+.card-img-wrapper {
+    position: relative;
+    border-radius: 1rem;
+    overflow: hidden;
+    aspect-ratio: 20/19;
+    background-color: #f0f0f0;
+}
+
+.listing-img {
+    width: 100%;
+    height: 100%;
     object-fit: cover !important;
+    transition: transform 0.3s ease;
 }
 
-.card-body {
-    padding: 0 !important;
+.listing-card:hover .listing-img {
+    transform: scale(1.04);
 }
 
-.card-text p {
-    font-weight: 400 !important;
+.badge-category {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(255, 255, 255, 0.9);
+    color: #222;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
 }
 
 .listing-link {
     text-decoration: none;
+    color: inherit;
 }
 
-.card-img-overlay:hover {
-    opacity: 0.2;
-    background-color: #fff;
+.listing-link:hover {
+    color: inherit;
 }
 
-.add-btn {
-    background-color: #fe424d !important;
+/* Show Detail Page */
+.show-img-container {
+    border-radius: 1.25rem;
+    overflow: hidden;
+    max-height: 480px;
+}
+
+.show-hero-img {
+    width: 100%;
+    height: 480px;
+    object-fit: cover;
+}
+
+.booking-widget-card {
+    border-radius: 1.25rem !important;
+    border: 1px solid #e0e0e0 !important;
+}
+
+.reserve-btn {
+    background-color: var(--primary-brand) !important;
     border: none !important;
+    border-radius: 8px;
+    font-size: 1.05rem;
 }
 
-.edit-btn {
-    background-color: #fe424d !important;
-    border: none !important;
-}
-
-.show-img {
-    height: 30vh;
-}
-
-.btns {
-    display: flex;
-}
-
-.show-card {
-    padding-right: 0;
-    padding-left: 0;
-}
-
-.title {
-    font-size: larger;
-}
-
-.btnsup {
-    margin-top: -20px;
+.reserve-btn:hover {
+    background-color: var(--primary-dark) !important;
 }
 
 .show-map {
-    height: 400px;
+    height: 380px;
     width: 100%;
-    max-width: 800px;           
-    margin: 0 auto;             
-    border-radius: 1rem;        
-    overflow: hidden;           
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    border: 1px solid #ddd;
+    border-radius: 1rem;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
 }
-.map-heading {
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: #222;
-    margin-bottom: 1rem;
-    margin-left: 15px ;
+
+/* Booking Management */
+.booking-card {
+    border-radius: 1rem;
+    border: 1px solid #eaeaea !important;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.booking-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--card-shadow) !important;
+}
+
+/* Buttons */
+.add-btn, .edit-btn {
+    background-color: var(--primary-brand) !important;
+    border: none !important;
+}
+
+.add-btn:hover, .edit-btn:hover {
+    background-color: var(--primary-dark) !important;
+}
+
+/* Modern Footer */
+.f-info {
+    text-align: center;
+    background-color: #f7f7f7;
+    border-top: 1px solid #eaeaea;
+    padding: 2.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: center;
+    margin-top: auto;
+}
+
+.f-info-socials i {
+    margin: 0 0.6rem;
+    font-size: 1.25rem;
+    color: #4a5568;
+    transition: color 0.15s;
+    cursor: pointer;
+}
+
+.f-info-socials i:hover {
+    color: var(--primary-brand);
+}
+
+.f-info-brand {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.f-info-links a {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+}
+
+.f-info-links a:hover {
+    text-decoration: underline;
+    color: var(--text-main);
 }

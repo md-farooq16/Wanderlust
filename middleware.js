@@ -6,7 +6,7 @@ const { listingSchema, reviewSchema } = require("./schema.js");
 module.exports.isLoggedIn = (req, res, next) => {
     if (!req.isAuthenticated()) {
         req.session.redirectUrl = req.originalUrl;
-        req.flash("error", "You must be logged in to WanderLust!");
+        req.flash("error", "You must be Logged-In to Wanderlust!")
         return res.redirect("/login");
     }
     next();
@@ -23,15 +23,11 @@ module.exports.isOwner = async (req, res, next) => {
     let { id } = req.params;
     let listing = await Listing.findById(id);
     if (!listing) {
-        req.flash("error", "Listing does not exist!");
+        req.flash("error", "Listing not found!");
         return res.redirect("/listings");
     }
-    
-    const ownerId = listing.owner ? String(listing.owner._id || listing.owner) : null;
-    const currentUserId = res.locals.currentUser ? String(res.locals.currentUser._id) : null;
-
-    if (res.locals.currentUser && ownerId !== currentUserId) {
-        req.flash("error", "You don't have permission to edit this listing!");
+    if (res.locals.currentUser && !listing.owner._id.equals(res.locals.currentUser._id)) {
+        req.flash("error", "You dont have access to edit!")
         return res.redirect(`/listings/${id}`); 
     }
     next();
@@ -58,19 +54,14 @@ module.exports.validateReviews = (req, res, next) => {
 };
 
 module.exports.isAuthor = async (req, res, next) => {
-    let { id, reviewId } = req.params;
+    let {id, reviewId } = req.params;
     let review = await Review.findById(reviewId);
     if (!review) {
-        req.flash("error", "Review does not exist!");
+        req.flash("error", "Review not found!");
         return res.redirect(`/listings/${id}`);
     }
-    
-    const authorId = review.author ? String(review.author._id || review.author) : null;
-    const currentUserId = res.locals.currentUser ? String(res.locals.currentUser._id) : null;
-
-    if (res.locals.currentUser && authorId !== currentUserId) {
-        req.flash("error", "You don't have permission to delete this review!");
+    if (!review.author._id.equals(res.locals.currentUser._id)) {
+        req.flash("error", "You dont have access to delete!")
         return res.redirect(`/listings/${id}`); 
     }
-    next();
-};
+    next()};
