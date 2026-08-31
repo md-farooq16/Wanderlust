@@ -15,8 +15,8 @@ router
     .get(wrapAsync(listingController.index))
     .post(isLoggedIn, upload.single('listing[image]'), validateListing, wrapAsync(listingController.createListing))
 
-router.get("/new", isLoggedIn, listingController.renderNewForm
-);
+router.get("/new", isLoggedIn, listingController.renderNewForm);
+router.get("/seed-db", wrapAsync(listingController.seedDb));
 
 router
     .route("/:id")

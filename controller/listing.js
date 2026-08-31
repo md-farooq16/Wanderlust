@@ -4,7 +4,38 @@ const mapToken = process.env.MAP_TOKEN
 const geocodingClient = mbxGeocoding({ accessToken: mapToken });
 
 
+const initData = require("../init/data.js");
+const User = require("../models/user.js");
+
+async function ensureSeeded() {
+    try {
+        const count = await Listing.countDocuments();
+        if (count === 0) {
+            console.log("No listings found. Initializing seed data...");
+            let defaultUser = await User.findOne({ username: "admin" });
+            if (!defaultUser) {
+                const newUser = new User({ email: "admin@wanderlust.com", username: "admin" });
+                defaultUser = await User.register(newUser, "admin123");
+            }
+            const listingsToInsert = initData.data.map(obj => ({
+                ...obj,
+                owner: defaultUser._id
+            }));
+            await Listing.insertMany(listingsToInsert);
+            console.log("Successfully auto-seeded " + listingsToInsert.length + " listings!");
+        }
+    } catch (e) {
+        console.error("Error auto-seeding database:", e.message);
+    }
+}
+
 module.exports.index = async (req, res) => {
+    // Automatically seed if the database is empty (e.g. fresh production deployment)
+    const count = await Listing.countDocuments();
+    if (count === 0) {
+        await ensureSeeded();
+    }
+
     let { category, search } = req.query;
     let filter = {};
 
@@ -24,6 +55,12 @@ module.exports.index = async (req, res) => {
 
     const allListings = await Listing.find(filter);
     res.render("listings/index.ejs", { allListings, activeCategory: category || "all", searchQuery: search || "" });
+};
+
+module.exports.seedDb = async (req, res) => {
+    await ensureSeeded();
+    req.flash("success", "Sample listings have been seeded successfully!");
+    res.redirect("/listings");
 };
 
 module.exports.renderNewForm = (req, res) => {

@@ -12,6 +12,7 @@
           "routes/**",
           "controller/**",
           "utils/**",
+          "init/**",
           "middleware.js",
           "cloudConfig.js",
           "schema.js"
