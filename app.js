@@ -8,6 +8,7 @@ const session = require("express-session");
 const connectMongo = require("connect-mongo");
 const MongoStore = connectMongo.default || connectMongo.MongoStore || connectMongo;
 const flash = require("connect-flash");
+const helmet = require("helmet");
 
 const mongoose = require("mongoose");
 const path = require("path");
@@ -49,7 +50,7 @@ async function connectDB() {
         };
 
         cached.promise = mongoose.connect(targetUrl, opts).then((m) => {
-            console.log("Connected to MongoDB successfully!");
+            console.log("Connected to MongoDB Atlas successfully!");
             return m;
         }).catch((err) => {
             console.error("MongoDB Connection Error:", err.message);
@@ -74,6 +75,56 @@ if (dbUrl || !process.env.VERCEL) {
         console.error("Initial DB connection failed:", err.message);
     });
 }
+
+// ==========================================================
+// PRODUCTION SECURITY HEADERS (Helmet & Content Security Policy)
+// ==========================================================
+const scriptSrcUrls = [
+    "https://cdn.jsdelivr.net",
+    "https://api.mapbox.com",
+    "https://cdnjs.cloudflare.com"
+];
+const styleSrcUrls = [
+    "https://cdn.jsdelivr.net",
+    "https://api.mapbox.com",
+    "https://cdnjs.cloudflare.com",
+    "https://fonts.googleapis.com"
+];
+const connectSrcUrls = [
+    "https://api.mapbox.com",
+    "https://*.tiles.mapbox.com",
+    "https://events.mapbox.com"
+];
+const fontSrcUrls = [
+    "https://fonts.gstatic.com",
+    "https://cdnjs.cloudflare.com",
+    "https://cdn.jsdelivr.net"
+];
+
+app.use(
+    helmet.contentSecurityPolicy({
+        directives: {
+            defaultSrc: [],
+            connectSrc: ["'self'", ...connectSrcUrls],
+            scriptSrc: ["'unsafe-inline'", "'self'", ...scriptSrcUrls],
+            styleSrc: ["'self'", "'unsafe-inline'", ...styleSrcUrls],
+            workerSrc: ["'self'", "blob:"],
+            childSrc: ["'self'", "blob:"],
+            objectSrc: [],
+            imgSrc: [
+                "'self'",
+                "blob:",
+                "data:",
+                "https://res.cloudinary.com",
+                "https://images.unsplash.com",
+                "https://*.s3.amazonaws.com",
+                "https://*.s3.*.amazonaws.com",
+                "https://api.mapbox.com"
+            ],
+            fontSrc: ["'self'", ...fontSrcUrls],
+        },
+    })
+);
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
@@ -108,6 +159,8 @@ const sessionOptions = {
         expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
         maxAge: 7 * 24 * 60 * 60 * 1000,
         httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production" && !process.env.DISABLE_SECURE_COOKIE
     },
 };
 
@@ -191,4 +244,3 @@ if (process.env.NODE_ENV !== "production" || !process.env.VERCEL) {
 }
 
 module.exports = app;
-

@@ -59,5 +59,11 @@ const bookingSchema = new Schema({
     }
 });
 
+// Compound index to quickly detect overlapping dates and prevent double-booking
+bookingSchema.index({ listing: 1, status: 1, checkIn: 1, checkOut: 1 });
+
+// Index for user reservation history queries sorted by creation time
+bookingSchema.index({ user: 1, createdAt: -1 });
+
 const Booking = mongoose.model("Booking", bookingSchema);
 module.exports = Booking;

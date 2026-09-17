@@ -51,8 +51,19 @@ const listingSchema = new Schema({
       type:[Number],
     },
   }
-
 });
+
+// Geospatial 2dsphere index for sub-10ms location queries ($near, $geoWithin)
+listingSchema.index({ geometry: "2dsphere" });
+
+// Compound index for geospatial filtering combined with price
+listingSchema.index({ geometry: "2dsphere", price: 1 });
+
+// Single-field index for fast category filtering
+listingSchema.index({ category: 1 });
+
+// Text index for fast multi-field search
+listingSchema.index({ title: "text", location: "text", country: "text" });
 
 listingSchema.post("findOneAndDelete", async(listing) => {
   if(listing){

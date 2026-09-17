@@ -83,4 +83,32 @@
     const savedCurrency = localStorage.getItem("wanderlust_currency") || "INR";
     applyCurrency(savedCurrency);
   }
+
+  // 4. Near Me Geospatial Query Trigger (sub-10ms 2dsphere location search)
+  const nearMeBtn = document.getElementById("nearMeBtn");
+  if (nearMeBtn) {
+    nearMeBtn.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        alert("Geolocation is not supported by your browser.");
+        return;
+      }
+      const originalText = nearMeBtn.innerHTML;
+      nearMeBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Locating...';
+      nearMeBtn.disabled = true;
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          window.location.href = `/listings?lat=${lat}&lng=${lng}&distance=1000000`;
+        },
+        (err) => {
+          alert("Location access was denied or unavailable. You can explore our curated destinations.");
+          nearMeBtn.innerHTML = originalText;
+          nearMeBtn.disabled = false;
+        },
+        { timeout: 10000 }
+      );
+    });
+  }
 })();

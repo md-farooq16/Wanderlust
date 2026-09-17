@@ -1,23 +1,29 @@
 const Listing = require("./models/listing");
-const Review = require("./models/review.js")
-const ExpressError = require("./utils/ExpressError.js"); 
-const { listingSchema, reviewSchema } = require("./schema.js"); 
+const Review = require("./models/review.js");
+const ExpressError = require("./utils/ExpressError.js");
+const { listingSchema, reviewSchema, bookingSchema, geoQuerySchema } = require("./schema.js");
+
+/**
+ * ==========================================================
+ * CENTRALIZED AUTHENTICATION & PERMISSION MIDDLEWARE
+ * ==========================================================
+ */
 
 module.exports.isLoggedIn = (req, res, next) => {
     if (!req.isAuthenticated()) {
         req.session.redirectUrl = req.originalUrl;
-        req.flash("error", "You must be Logged-In to Wanderlust!")
+        req.flash("error", "You must be Logged-In to Wanderlust!");
         return res.redirect("/login");
     }
     next();
-}
+};
 
 module.exports.saveRedirectUrl = (req, res, next) => {
     if (req.session.redirectUrl) {
         res.locals.redirectUrl = req.session.redirectUrl;
     }
-    next(); 
-}
+    next();
+};
 
 module.exports.isOwner = async (req, res, next) => {
     let { id } = req.params;
@@ -27,41 +33,73 @@ module.exports.isOwner = async (req, res, next) => {
         return res.redirect("/listings");
     }
     if (res.locals.currentUser && !listing.owner._id.equals(res.locals.currentUser._id)) {
-        req.flash("error", "You dont have access to edit!")
-        return res.redirect(`/listings/${id}`); 
+        req.flash("error", "You don't have access to edit!");
+        return res.redirect(`/listings/${id}`);
     }
     next();
-}
-
-module.exports.validateListing = (req, res, next) => {
-    let { error } = listingSchema.validate(req.body);
-    if (error) {
-        let errMsg = error.details.map((el) => el.message).join(",");
-        throw new ExpressError(400, errMsg);
-    } else {
-        next();
-    }
-};
-
-module.exports.validateReviews = (req, res, next) => {
-    let { error } = reviewSchema.validate(req.body);
-    if (error) {
-        let errMsg = error.details.map((el) => el.message).join(",");
-        throw new ExpressError(400, errMsg);
-    } else {
-        next();
-    }
 };
 
 module.exports.isAuthor = async (req, res, next) => {
-    let {id, reviewId } = req.params;
+    let { id, reviewId } = req.params;
     let review = await Review.findById(reviewId);
     if (!review) {
         req.flash("error", "Review not found!");
         return res.redirect(`/listings/${id}`);
     }
     if (!review.author._id.equals(res.locals.currentUser._id)) {
-        req.flash("error", "You dont have access to delete!")
-        return res.redirect(`/listings/${id}`); 
+        req.flash("error", "You don't have access to delete!");
+        return res.redirect(`/listings/${id}`);
     }
-    next()};
+    next();
+};
+
+/**
+ * ==========================================================
+ * CENTRALIZED JOI SCHEMA VALIDATION MIDDLEWARE (Data Integrity)
+ * ==========================================================
+ */
+
+// 1. Validate Listing Data Integrity
+module.exports.validateListing = (req, res, next) => {
+    const { error } = listingSchema.validate(req.body, { abortEarly: false, stripUnknown: true });
+    if (error) {
+        const errMsg = error.details.map((el) => el.message).join(", ");
+        throw new ExpressError(400, `Validation Error: ${errMsg}`);
+    }
+    next();
+};
+
+// 2. Validate Review Data Integrity
+module.exports.validateReviews = (req, res, next) => {
+    const { error } = reviewSchema.validate(req.body, { abortEarly: false, stripUnknown: true });
+    if (error) {
+        const errMsg = error.details.map((el) => el.message).join(", ");
+        throw new ExpressError(400, `Validation Error: ${errMsg}`);
+    }
+    next();
+};
+
+// 3. Validate Booking Data Integrity (Scalable Booking Backend)
+module.exports.validateBooking = (req, res, next) => {
+    const { error } = bookingSchema.validate(req.body, { abortEarly: false, stripUnknown: true });
+    if (error) {
+        const errMsg = error.details.map((el) => el.message).join(", ");
+        req.flash("error", `Booking Error: ${errMsg}`);
+        const redirectId = req.params.id || "";
+        return res.redirect(redirectId ? `/listings/${redirectId}` : "/listings");
+    }
+    next();
+};
+
+// 4. Validate Geospatial Query Parameters (sub-10ms 2dsphere indexing)
+module.exports.validateGeoQuery = (req, res, next) => {
+    if (req.query.lat || req.query.lng) {
+        const { error, value } = geoQuerySchema.validate(req.query, { abortEarly: false, stripUnknown: false });
+        if (error) {
+            const errMsg = error.details.map((el) => el.message).join(", ");
+            throw new ExpressError(400, `Geospatial Query Error: ${errMsg}`);
+        }
+        req.validatedGeo = value;
+    }
+    next();
+};
