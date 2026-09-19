@@ -596,46 +596,76 @@ body {
     background-color: var(--primary-dark) !important;
 }
 
-/* Modern Footer */
-.f-info {
-    text-align: center;
-    background-color: #f7f7f7;
-    border-top: 1px solid #eaeaea;
-    padding: 2.5rem 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+/* Modern Airbnb-Style Multi-Column Footer */
+.main-footer {
+    background-color: #f7f7f7 !important;
+    border-top: 1px solid #eaeaea !important;
+    color: #484848;
+    margin-top: auto;
+    padding-bottom: 5.5rem; /* Ensures floating Show Map button never obscures footer links */
+}
+
+.main-footer h6 {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #222222;
+    letter-spacing: 0.2px;
+}
+
+.footer-links li {
+    margin-bottom: 0.75rem;
+}
+
+.footer-links a {
+    color: #595959;
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: color 0.15s ease;
+}
+
+.footer-links a:hover {
+    color: #000000;
+    text-decoration: underline;
+}
+
+.footer-bottom-bar {
+    font-size: 0.85rem;
+}
+
+.footer-legal-link {
+    color: #595959;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.footer-legal-link:hover {
+    color: #000000;
+    text-decoration: underline;
+}
+
+.footer-meta-pill {
+    cursor: pointer;
+    transition: color 0.15s ease;
+    font-size: 0.85rem;
+}
+
+.footer-meta-pill:hover {
+    text-decoration: underline;
+    color: #000000;
+}
+
+.footer-social-icons a {
+    color: #484848;
+    font-size: 1.15rem;
+    transition: transform 0.2s ease, color 0.2s ease;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    margin-top: auto;
 }
 
-.f-info-socials i {
-    margin: 0 0.6rem;
-    font-size: 1.25rem;
-    color: #4a5568;
-    transition: color 0.15s;
-    cursor: pointer;
-}
-
-.f-info-socials i:hover {
+.footer-social-icons a:hover {
     color: var(--primary-brand);
-}
-
-.f-info-brand {
-    font-size: 0.9rem;
-    color: var(--text-muted);
-}
-
-.f-info-links a {
-    text-decoration: none;
-    color: var(--text-muted);
-    font-size: 0.88rem;
-}
-
-.f-info-links a:hover {
-    text-decoration: underline;
-    color: var(--text-main);
+    transform: translateY(-2px) scale(1.15);
 }
 
 /* Real-Time Booking Widget Card Styles */
