@@ -388,21 +388,34 @@ body {
 .listing-card {
     border: none !important;
     background: transparent;
+    display: flex;
+    flex-direction: column;
     transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .card-img-wrapper {
     position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 11;
+    min-height: 0 !important; /* Critical to prevent flex children from breaking aspect-ratio */
     border-radius: 16px;
     overflow: hidden;
-    aspect-ratio: 1 / 1; /* Modern Airbnb square standard */
     background: #f1f5f9;
+    flex-shrink: 0;
+}
+
+.card-img-wrapper > a.listing-link {
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 
 .listing-img {
     width: 100%;
     height: 100%;
+    aspect-ratio: 16 / 11;
     object-fit: cover !important;
+    display: block;
     transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 

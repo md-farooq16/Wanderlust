@@ -131,8 +131,9 @@
         if (cardImageUrl && cardImageUrl.includes("images.unsplash.com")) {
           cardImageUrl = cardImageUrl.replace(/w=\d+/, "w=600").replace(/q=\d+/, "q=75");
           if (!cardImageUrl.includes("w=")) cardImageUrl += (cardImageUrl.includes("?") ? "&" : "?") + "w=600&auto=format&fit=crop&q=75";
+          if (!cardImageUrl.includes("ar=")) cardImageUrl += "&ar=16:11";
         } else if (cardImageUrl && cardImageUrl.includes("res.cloudinary.com") && cardImageUrl.includes("/upload/")) {
-          cardImageUrl = cardImageUrl.replace("/upload/", "/upload/c_fill,w_600,f_auto,q_auto/");
+          cardImageUrl = cardImageUrl.replace("/upload/", "/upload/c_fill,w_600,ar_16:11,f_auto,q_auto/");
         }
       %>
       <div class="col">
@@ -144,6 +145,7 @@
                 class="card-img-top listing-img" 
                 alt="<%= listing.title %>" 
                 loading="lazy" 
+                onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=600&auto=format&fit=crop&ar=16:11&q=75';"
               />
             </a>
             
