@@ -153,82 +153,81 @@
           </div>
         </div>
 
-        <!-- Booking Form -->
-        <% if(currentUser){ %>
-          <form action="/bookings/<%= listing._id %>" method="POST" id="bookingForm">
-            <!-- Hidden inputs calculated dynamically -->
-            <input type="hidden" name="booking[totalPrice]" id="inputTotalPrice" value="<%= listing.price * 2 %>">
-            <input type="hidden" name="booking[currency]" id="inputCurrency" value="INR">
+        <!-- Booking Form & Interactive Widget -->
+        <form action="/bookings/<%= listing._id %>" method="POST" id="bookingForm">
+          <!-- Hidden inputs calculated dynamically -->
+          <input type="hidden" name="booking[totalPrice]" id="inputTotalPrice" value="<%= listing.price * 2 %>">
+          <input type="hidden" name="booking[currency]" id="inputCurrency" value="INR">
 
-            <div class="border rounded-3 p-2 mb-3">
-              <div class="row g-2 mb-2">
-                <div class="col-6">
-                  <label class="form-label text-muted text-uppercase small mb-0" style="font-size: 0.7rem; font-weight: 700;">CHECK-IN</label>
-                  <input type="date" name="booking[checkIn]" id="checkInDate" class="form-control border-0 p-0 fw-semibold" required>
-                </div>
-                <div class="col-6 border-start ps-2">
-                  <label class="form-label text-muted text-uppercase small mb-0" style="font-size: 0.7rem; font-weight: 700;">CHECK-OUT</label>
-                  <input type="date" name="booking[checkOut]" id="checkOutDate" class="form-control border-0 p-0 fw-semibold" required>
-                </div>
+          <div class="border rounded-3 p-2 mb-3">
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label text-muted text-uppercase small mb-0" style="font-size: 0.7rem; font-weight: 700;">CHECK-IN</label>
+                <input type="date" name="booking[checkIn]" id="checkInDate" class="form-control border-0 p-0 fw-semibold" required>
               </div>
-              <div class="border-top pt-2">
-                <label class="form-label text-muted text-uppercase small mb-0" style="font-size: 0.7rem; font-weight: 700;">GUESTS</label>
-                <select name="booking[guests]" class="form-select border-0 p-0 fw-semibold" id="guestCount">
-                  <option value="1" selected>1 guest</option>
-                  <option value="2">2 guests</option>
-                  <option value="3">3 guests</option>
-                  <option value="4">4 guests</option>
-                  <option value="5">5+ guests</option>
-                </select>
+              <div class="col-6 border-start ps-2">
+                <label class="form-label text-muted text-uppercase small mb-0" style="font-size: 0.7rem; font-weight: 700;">CHECK-OUT</label>
+                <input type="date" name="booking[checkOut]" id="checkOutDate" class="form-control border-0 p-0 fw-semibold" required>
               </div>
             </div>
+            <div class="border-top pt-2">
+              <label class="form-label text-muted text-uppercase small mb-0" style="font-size: 0.7rem; font-weight: 700;">GUESTS</label>
+              <select name="booking[guests]" class="form-select border-0 p-0 fw-semibold" id="guestCount">
+                <option value="1" selected>1 guest</option>
+                <option value="2">2 guests</option>
+                <option value="3">3 guests</option>
+                <option value="4">4 guests</option>
+                <option value="5">5+ guests</option>
+              </select>
+            </div>
+          </div>
 
+          <% if(currentUser){ %>
             <!-- Contact Details Optional -->
             <div class="mb-3">
               <input type="text" name="booking[guestPhone]" class="form-control form-control-sm" placeholder="Phone Number (for booking SMS)">
             </div>
+          <% } %>
 
-            <!-- Real-Time Availability Indicator Badge -->
-            <div id="availabilityBox" class="p-2 mb-3 rounded-3 text-center small fw-semibold bg-light border transition-all">
-              <i class="fa-solid fa-circle-check text-success me-1" id="availabilityIcon"></i>
-              <span id="availabilityText">Dates available for instant booking!</span>
-            </div>
+          <!-- Real-Time Availability Indicator Badge -->
+          <div id="availabilityBox" class="p-2 mb-3 rounded-3 text-center small fw-semibold bg-light border transition-all">
+            <i class="fa-solid fa-circle-check text-success me-1" id="availabilityIcon"></i>
+            <span id="availabilityText">Dates available for instant booking!</span>
+          </div>
 
+          <% if(currentUser){ %>
             <button type="submit" id="reserveBtn" class="btn btn-danger w-100 py-2 fw-semibold fs-6 shadow-sm mb-3 reserve-btn">
               <i class="fa-solid fa-bolt me-1"></i> Reserve Now
             </button>
             <p class="text-center text-muted small mb-3">You won't be charged yet &middot; Instant confirmation</p>
+          <% } else { %>
+            <a href="/login" id="reserveBtn" class="btn btn-danger w-100 py-2 fw-semibold fs-6 shadow-sm mb-3 reserve-btn text-decoration-none d-block text-center">
+              <i class="fa-solid fa-arrow-right-to-bracket me-1"></i> Log In to Reserve
+            </a>
+            <p class="text-center text-muted small mb-3">Sign in to complete instant reservation</p>
+          <% } %>
 
-            <!-- Price Breakdown Calculation -->
-            <div class="price-breakdown small text-secondary">
-              <div class="d-flex justify-content-between mb-2">
-                <span id="breakdownNightsLabel">&#8377;<%= listing.price %> x <span id="numNights">2</span> nights</span>
-                <span id="subtotalAmount" class="fw-semibold">&#8377;<%= (listing.price * 2).toLocaleString("en-IN") %></span>
-              </div>
-              <div class="d-flex justify-content-between mb-2">
-                <span>Wanderlust cleaning & service fee</span>
-                <span id="serviceFeeAmount" class="fw-semibold">&#8377;0 (Free)</span>
-              </div>
-              <div class="d-flex justify-content-between mb-2">
-                <span>Taxes & GST (18%)</span>
-                <span id="taxesAmount" class="fw-semibold">&#8377;<%= Math.round(listing.price * 2 * 0.18).toLocaleString("en-IN") %></span>
-              </div>
-              <hr class="my-2">
-              <div class="d-flex justify-content-between fw-bold text-dark fs-6">
-                <span>Total before taxes / with taxes</span>
-                <span id="grandTotalAmount" class="text-danger">&#8377;<%= Math.round(listing.price * 2 * 1.18).toLocaleString("en-IN") %></span>
-              </div>
+          <!-- Price Breakdown Calculation -->
+          <div class="price-breakdown small text-secondary">
+            <div class="d-flex justify-content-between mb-2">
+              <span id="breakdownNightsLabel">&#8377;<%= listing.price %> x <span id="numNights">2</span> nights</span>
+              <span id="subtotalAmount" class="fw-semibold">&#8377;<%= (listing.price * 2).toLocaleString("en-IN") %></span>
             </div>
-          </form>
-        <% } else { %>
-          <div class="text-center py-3">
-            <i class="fa-regular fa-calendar-check fa-2x text-danger mb-2"></i>
-            <h6>Ready to experience this stay?</h6>
-            <p class="text-muted small">Please log in to your Wanderlust account to book these dates.</p>
-            <a href="/login" class="btn btn-danger w-100 fw-semibold mb-2">Log In to Book</a>
-            <a href="/signup" class="btn btn-outline-secondary btn-sm w-100">Don't have an account? Sign up</a>
+            <div class="d-flex justify-content-between mb-2">
+              <span>Wanderlust cleaning & service fee</span>
+              <span id="serviceFeeAmount" class="fw-semibold">&#8377;0 (Free)</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+              <span>Taxes & GST (18%)</span>
+              <span id="taxesAmount" class="fw-semibold">&#8377;<%= Math.round(listing.price * 2 * 0.18).toLocaleString("en-IN") %></span>
+            </div>
+            <hr class="my-2">
+            <div class="d-flex justify-content-between fw-bold text-dark fs-6">
+              <span>Total with taxes</span>
+              <span id="grandTotalAmount" class="text-danger">&#8377;<%= Math.round(listing.price * 2 * 1.18).toLocaleString("en-IN") %></span>
+            </div>
           </div>
-        <% } %>
+        </form>
       </div>
     </div>
   </div>
