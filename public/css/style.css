@@ -1,12 +1,16 @@
 /* Wanderlust Global Stylesheet */
 :root {
     --primary-brand: #fe424d;
-    --primary-dark: #e0313c;
+    --primary-gradient: linear-gradient(135deg, #e61e4d 0%, #e31c5f 50%, #d70466 100%);
+    --primary-dark: #d70466;
     --text-main: #222222;
     --text-muted: #717171;
     --bg-light: #f7f7f7;
     --border-color: #ebebeb;
-    --card-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    --border-subtle: #f2f2f2;
+    --card-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+    --card-hover-shadow: 0 14px 28px rgba(0, 0, 0, 0.12);
+    --glass-bg: rgba(255, 255, 255, 0.92);
 }
 
 body {
@@ -16,22 +20,32 @@ body {
     min-height: 100vh;
     color: var(--text-main);
     background-color: #ffffff;
+    -webkit-font-smoothing: antialiased;
 }
 
 .container {
     flex: 1;
 }
 
-/* Brand Navbar */
+/* Glassmorphism Sticky Navbar */
 .navbar {
-    background-color: #ffffff;
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     min-height: 4.8rem;
-    transition: all 0.2s ease-in-out;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
+    transition: all 0.25s ease-in-out;
+    z-index: 1030;
 }
 
 .brand-icon {
     color: var(--primary-brand);
     font-size: 2rem;
+    transition: transform 0.25s ease;
+}
+
+.navbar-brand:hover .brand-icon {
+    transform: rotate(20deg);
 }
 
 .brand-title {
@@ -43,8 +57,8 @@ body {
 
 .nav-link {
     color: var(--text-main) !important;
-    font-weight: 500;
-    font-size: 0.95rem;
+    font-weight: 600;
+    font-size: 0.92rem;
     transition: color 0.15s ease;
 }
 
@@ -52,29 +66,32 @@ body {
     color: var(--primary-brand) !important;
 }
 
-/* Search Bar in Navbar */
+/* Modern Segmented Search Bar in Navbar */
 .search-bar-container {
-    max-width: 420px;
+    max-width: 440px;
     width: 100%;
 }
 
 .search-input-group {
     border: 1px solid #dddddd;
     border-radius: 40px;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05);
     overflow: hidden;
-    transition: box-shadow 0.2s ease;
+    background: #ffffff;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .search-input-group:hover,
 .search-input-group:focus-within {
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12), 0 8px 20px rgba(0, 0, 0, 0.09);
+    border-color: #cccccc;
 }
 
 .search-input {
     border: none;
-    padding-left: 1.2rem;
+    padding-left: 1.25rem;
     font-size: 0.9rem;
+    font-weight: 500;
     background: transparent;
 }
 
@@ -84,22 +101,23 @@ body {
 }
 
 .search-btn {
-    background-color: var(--primary-brand);
+    background: var(--primary-gradient);
     color: white;
     border: none;
     border-radius: 50%;
     margin: 4px 6px;
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.8rem;
-    transition: background-color 0.2s;
+    font-size: 0.85rem;
+    transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .search-btn:hover {
-    background-color: var(--primary-dark);
+    transform: scale(1.06);
+    box-shadow: 0 2px 8px rgba(230, 30, 77, 0.4);
     color: white;
 }
 
@@ -108,7 +126,12 @@ body {
     background: #f8f9fa;
     border: 1px solid #e2e8f0;
     border-radius: 20px;
-    padding: 2px 8px;
+    padding: 3px 10px;
+    transition: border-color 0.2s;
+}
+
+.currency-dropdown-wrap:hover {
+    border-color: #cbd5e1;
 }
 
 .currency-select {
@@ -127,38 +150,52 @@ body {
 
 .user-menu-btn {
     background-color: #ffffff;
-    transition: box-shadow 0.2s;
+    transition: box-shadow 0.2s, border-color 0.2s;
 }
 
 .user-menu-btn:hover {
-    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    border-color: #bbb !important;
 }
 
 .signup-btn {
-    background-color: var(--primary-brand) !important;
-    border-color: var(--primary-brand) !important;
-    border-radius: 20px;
+    background: var(--primary-gradient) !important;
+    border: none !important;
+    border-radius: 24px;
+    font-weight: 600;
+    transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .signup-btn:hover {
-    background-color: var(--primary-dark) !important;
+    transform: scale(1.02);
+    box-shadow: 0 4px 12px rgba(230, 30, 77, 0.35);
 }
 
-/* Category Filter Horizontal Bar */
+/* Category Filter Bar with Left/Right Scroll Controls */
 .filters-container-wrapper {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1.5rem;
+    gap: 1.25rem;
     border-bottom: 1px solid #f0f0f0;
-    padding-bottom: 0.75rem;
+    padding-bottom: 0.85rem;
+}
+
+.filters-scroll-area {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1;
+    overflow: hidden;
 }
 
 .filters-scroll {
     overflow-x: auto;
+    scroll-behavior: smooth;
     scrollbar-width: none; /* Firefox */
     -ms-overflow-style: none; /* IE */
-    flex: 1;
+    width: 100%;
 }
 
 .filters-scroll::-webkit-scrollbar {
@@ -168,9 +205,44 @@ body {
 #filters {
     display: flex;
     align-items: center;
-    gap: 2rem;
+    gap: 1.85rem;
     white-space: nowrap;
-    padding: 0.25rem 0;
+    padding: 0.25rem 0.5rem;
+}
+
+.filter-scroll-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    color: #475569;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    z-index: 10;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filter-scroll-btn:hover {
+    background: #f8fafc;
+    color: #0f172a;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    transform: translateY(-50%) scale(1.08);
+}
+
+.filter-scroll-btn.left {
+    left: 0;
+}
+
+.filter-scroll-btn.right {
+    right: 0;
 }
 
 .filter-item {
@@ -179,9 +251,9 @@ body {
     align-items: center;
     color: var(--text-muted);
     font-size: 0.78rem;
-    font-weight: 500;
-    opacity: 0.75;
-    transition: opacity 0.2s, color 0.2s, border-bottom 0.2s;
+    font-weight: 600;
+    opacity: 0.72;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     border-bottom: 2px solid transparent;
     padding-bottom: 6px;
     cursor: pointer;
@@ -189,73 +261,205 @@ body {
 
 .filter-item i {
     font-size: 1.35rem;
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.4rem;
+    transition: transform 0.2s ease;
 }
 
-.filter-item:hover,
-.active-filter {
+.filter-item:hover {
     opacity: 1;
     color: var(--text-main);
-    border-bottom: 2px solid var(--text-main);
+}
+
+.filter-item:hover i {
+    transform: scale(1.1);
+}
+
+.active-filter {
+    opacity: 1 !important;
+    color: var(--text-main) !important;
+    border-bottom: 2px solid var(--text-main) !important;
+}
+
+/* Near Me & Tax Switch Styling */
+.near-me-btn {
+    border: 1.5px solid var(--primary-brand) !important;
+    color: var(--primary-brand) !important;
+    font-weight: 600;
+    background: transparent;
+    transition: all 0.2s ease;
+}
+
+.near-me-btn:hover {
+    background: var(--primary-brand) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(254, 66, 77, 0.25);
 }
 
 .tax-toggle {
-    border: 1px solid #e0e0e0;
+    border: 1px solid #e2e8f0;
     border-radius: 12px;
-    padding: 0.6rem 1rem;
+    padding: 0.55rem 1rem;
     display: flex;
     align-items: center;
     white-space: nowrap;
     background-color: #fafafa;
+    transition: border-color 0.2s;
 }
 
-/* Listing Cards */
+.tax-toggle:hover {
+    border-color: #cbd5e1;
+}
+
+/* Proximity Badge Banner */
+.proximity-banner {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 30px;
+    padding: 8px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Modern Listing Cards */
 .listing-card {
     border: none !important;
     background: transparent;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .card-img-wrapper {
     position: relative;
-    border-radius: 1rem;
+    border-radius: 16px;
     overflow: hidden;
-    aspect-ratio: 20/19;
-    background-color: #f0f0f0;
+    aspect-ratio: 1 / 1; /* Modern Airbnb square standard */
+    background: #f1f5f9;
 }
 
 .listing-img {
     width: 100%;
     height: 100%;
     object-fit: cover !important;
-    transition: transform 0.3s ease;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .listing-card:hover .listing-img {
-    transform: scale(1.04);
+    transform: scale(1.05);
 }
 
+/* Category Pill Badge */
 .badge-category {
     position: absolute;
     top: 12px;
     left: 12px;
-    background: rgba(255, 255, 255, 0.9);
-    color: #222;
-    font-size: 0.7rem;
+    background: rgba(15, 23, 42, 0.72);
+    color: #ffffff;
+    font-size: 0.68rem;
     font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 6px;
-    backdrop-filter: blur(4px);
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    letter-spacing: 0.5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    z-index: 4;
+}
+
+/* Interactive Wishlist Heart Button */
+.wishlist-heart-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: none;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    cursor: pointer;
+    z-index: 5;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wishlist-heart-btn:hover {
+    background: rgba(0, 0, 0, 0.45);
+    transform: scale(1.12);
+}
+
+.wishlist-heart-btn.is-liked {
+    background: #ffffff;
+    color: var(--primary-brand);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    animation: heartPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes heartPop {
+    0% { transform: scale(0.8); }
+    50% { transform: scale(1.25); }
+    100% { transform: scale(1); }
+}
+
+/* Distance Pill on Card */
+.badge-distance {
+    display: inline-flex;
+    align-items: center;
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 12px;
+    margin-bottom: 2px;
 }
 
 .listing-link {
     text-decoration: none;
     color: inherit;
+    display: block;
 }
 
 .listing-link:hover {
     color: inherit;
+}
+
+/* Floating "Show Map" Action Button */
+.floating-map-container {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999;
+}
+
+.floating-map-btn {
+    background: #222222;
+    color: #ffffff !important;
+    border-radius: 30px;
+    padding: 12px 22px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    border: none;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.floating-map-btn:hover {
+    background: #000000;
+    transform: scale(1.05);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    color: #ffffff !important;
 }
 
 /* Show Detail Page */

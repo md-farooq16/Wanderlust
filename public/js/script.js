@@ -84,7 +84,78 @@
     applyCurrency(savedCurrency);
   }
 
-  // 4. Near Me Geospatial Query Trigger (sub-10ms 2dsphere location search)
+  // 4. Wishlist Favorite Heart Toggle with LocalStorage
+  const wishlistKey = "wanderlust_wishlist_ids";
+  function getWishlist() {
+    try {
+      return JSON.parse(localStorage.getItem(wishlistKey)) || [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function initWishlist() {
+    const savedIds = getWishlist();
+    const heartButtons = document.querySelectorAll(".wishlist-heart-btn");
+
+    heartButtons.forEach(btn => {
+      const id = btn.dataset.id;
+      if (savedIds.includes(id)) {
+        btn.classList.add("is-liked");
+        btn.innerHTML = '<i class="fa-solid fa-heart"></i>';
+      } else {
+        btn.classList.remove("is-liked");
+        btn.innerHTML = '<i class="fa-regular fa-heart"></i>';
+      }
+
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        let currentWishlist = getWishlist();
+        if (currentWishlist.includes(id)) {
+          currentWishlist = currentWishlist.filter(item => item !== id);
+          btn.classList.remove("is-liked");
+          btn.innerHTML = '<i class="fa-regular fa-heart"></i>';
+        } else {
+          currentWishlist.push(id);
+          btn.classList.add("is-liked");
+          btn.innerHTML = '<i class="fa-solid fa-heart"></i>';
+        }
+        localStorage.setItem(wishlistKey, JSON.stringify(currentWishlist));
+      });
+    });
+  }
+  initWishlist();
+
+  // 5. Category Filters Left / Right Scroll Controls
+  const scrollContainer = document.getElementById("filtersScrollContainer");
+  const scrollLeftBtn = document.getElementById("filterScrollLeft");
+  const scrollRightBtn = document.getElementById("filterScrollRight");
+
+  if (scrollContainer && scrollLeftBtn && scrollRightBtn) {
+    scrollLeftBtn.addEventListener("click", () => {
+      scrollContainer.scrollBy({ left: -260, behavior: "smooth" });
+    });
+
+    scrollRightBtn.addEventListener("click", () => {
+      scrollContainer.scrollBy({ left: 260, behavior: "smooth" });
+    });
+  }
+
+  // 6. Floating Map / List Toggle Button
+  const floatingMapBtn = document.getElementById("floatingMapBtn");
+  if (floatingMapBtn) {
+    floatingMapBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const firstCard = document.querySelector(".listing-card");
+      if (firstCard) {
+        firstCard.scrollIntoView({ behavior: "smooth" });
+      }
+    });
+  }
+
+  // 7. Near Me Geospatial Query Trigger (sub-10ms 2dsphere location search)
   const nearMeBtn = document.getElementById("nearMeBtn");
   if (nearMeBtn) {
     nearMeBtn.addEventListener("click", () => {
@@ -92,7 +163,7 @@
         alert("Geolocation is not supported by your browser.");
         return;
       }
-      const originalText = nearMeBtn.innerHTML;
+      const originalHtml = nearMeBtn.innerHTML;
       nearMeBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Locating...';
       nearMeBtn.disabled = true;
 
@@ -103,8 +174,8 @@
           window.location.href = `/listings?lat=${lat}&lng=${lng}&distance=1000000`;
         },
         (err) => {
-          alert("Location access was denied or unavailable. You can explore our curated destinations.");
-          nearMeBtn.innerHTML = originalText;
+          alert("Location access was denied or unavailable. You can explore all curated stays.");
+          nearMeBtn.innerHTML = originalHtml;
           nearMeBtn.disabled = false;
         },
         { timeout: 10000 }

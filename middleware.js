@@ -32,7 +32,8 @@ module.exports.isOwner = async (req, res, next) => {
         req.flash("error", "Listing not found!");
         return res.redirect("/listings");
     }
-    if (res.locals.currentUser && !listing.owner._id.equals(res.locals.currentUser._id)) {
+    const ownerId = listing.owner?._id || listing.owner;
+    if (!res.locals.currentUser || !ownerId || !ownerId.equals(res.locals.currentUser._id)) {
         req.flash("error", "You don't have access to edit!");
         return res.redirect(`/listings/${id}`);
     }
@@ -46,7 +47,8 @@ module.exports.isAuthor = async (req, res, next) => {
         req.flash("error", "Review not found!");
         return res.redirect(`/listings/${id}`);
     }
-    if (!review.author._id.equals(res.locals.currentUser._id)) {
+    const authorId = review.author?._id || review.author;
+    if (!res.locals.currentUser || !authorId || !authorId.equals(res.locals.currentUser._id)) {
         req.flash("error", "You don't have access to delete!");
         return res.redirect(`/listings/${id}`);
     }

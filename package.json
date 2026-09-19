@@ -6,6 +6,7 @@
     "start": "node app.js",
     "dev": "nodemon app.js",
     "test": "node init/test-validation.js",
+    "test:fullstack": "node init/test-fullstack.js",
     "benchmark": "node init/benchmark-geo.js",
     "seed": "node init/index.js"
   },

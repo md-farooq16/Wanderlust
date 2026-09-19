@@ -2,8 +2,18 @@ if (process.env.NODE_ENV !== "production") {
     require('dotenv').config();
 }
 
+const dns = require("dns");
+// Fix for Node.js / Windows querySrv ECONNREFUSED with MongoDB Atlas (mongodb+srv://)
+try {
+    dns.setServers(["8.8.8.8", "8.8.4.4"]);
+} catch (err) {
+    // Ignore if not supported in environment
+}
+
 const express = require("express");
 const app = express();
+// Enable trust proxy for production deployments (Vercel, Heroku, Nginx) so HTTPS cookies work
+app.set("trust proxy", 1);
 const session = require("express-session");
 const connectMongo = require("connect-mongo");
 const MongoStore = connectMongo.default || connectMongo.MongoStore || connectMongo;
@@ -46,23 +56,44 @@ async function connectDB() {
     if (!cached.promise) {
         const opts = {
             bufferCommands: true,
-            serverSelectionTimeoutMS: 5000,
+            serverSelectionTimeoutMS: 20000, // 20s to allow cold starts and TLS handshake
+            connectTimeoutMS: 20000,
+            socketTimeoutMS: 45000,
         };
 
-        cached.promise = mongoose.connect(targetUrl, opts).then((m) => {
-            console.log("Connected to MongoDB Atlas successfully!");
-            return m;
-        }).catch((err) => {
-            console.error("MongoDB Connection Error:", err.message);
-            cached.promise = null; // reset so subsequent requests can retry
-            throw err;
-        });
+        cached.promise = mongoose.connect(targetUrl, opts)
+            .then((m) => {
+                console.log("Connected to MongoDB successfully!");
+                cached.conn = m;
+                return m;
+            })
+            .catch(async (err) => {
+                console.error("MongoDB Connection Attempt Failed:", err.message);
+                // Resilient local fallback: if running locally and Atlas connection fails (e.g. IP whitelist / timeout), fallback to local MongoDB
+                if (!process.env.VERCEL && targetUrl !== "mongodb://127.0.0.1:27017/wanderlust") {
+                    console.warn("⚠️ Atlas unreachable or IP blocked. Falling back to local MongoDB (mongodb://127.0.0.1:27017/wanderlust)...");
+                    try {
+                        const localM = await mongoose.connect("mongodb://127.0.0.1:27017/wanderlust", {
+                            serverSelectionTimeoutMS: 3000,
+                        });
+                        console.log("Connected to Local MongoDB fallback successfully!");
+                        cached.conn = localM;
+                        return localM;
+                    } catch (localErr) {
+                        console.error("Local MongoDB fallback also failed:", localErr.message);
+                    }
+                }
+                cached.promise = null; // reset so subsequent requests can retry
+                cached.conn = null;
+                throw err;
+            });
     }
 
     try {
         cached.conn = await cached.promise;
     } catch (e) {
         cached.promise = null;
+        cached.conn = null;
         throw e;
     }
 
@@ -140,6 +171,10 @@ let store;
 if (dbUrl) {
     store = MongoStore.create({
         mongoUrl: dbUrl,
+        mongoOptions: {
+            serverSelectionTimeoutMS: 20000,
+            connectTimeoutMS: 20000,
+        },
         crypto: {
             secret: secret,
         },
@@ -147,20 +182,20 @@ if (dbUrl) {
     });
 
     store.on("error", (err) => {
-        console.log("ERROR IN MONGO SESSION STORE", err);
+        console.warn("Mongo Session Store Notice:", err.message || err);
     });
 }
 
 const sessionOptions = {
     secret: secret,
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
+    proxy: true, // Crucial for Vercel/proxies: forces express-session to trust X-Forwarded-Proto
     cookie: {
-        expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
         maxAge: 7 * 24 * 60 * 60 * 1000,
         httpOnly: true,
         sameSite: "lax",
-        secure: process.env.NODE_ENV === "production" && !process.env.DISABLE_SECURE_COOKIE
+        secure: "auto" // Automatically sets secure: true on HTTPS (Vercel) and false on local HTTP
     },
 };
 

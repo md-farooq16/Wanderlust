@@ -12,6 +12,13 @@ if (process.env.NODE_ENV !== "production") {
     require('dotenv').config();
 }
 
+const dns = require("dns");
+try {
+    dns.setServers(["8.8.8.8", "8.8.4.4"]);
+} catch (e) {
+    // Ignore
+}
+
 const mongoose = require("mongoose");
 const Listing = require("../models/listing.js");
 const initData = require("./data.js");

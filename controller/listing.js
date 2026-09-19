@@ -29,33 +29,57 @@ async function ensureSeeded() {
     }
 }
 
+function getDistanceKm(lat1, lon1, lat2, lon2) {
+    const R = 6371; // Earth radius in km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = 
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return Math.round(R * c);
+}
+
 /**
  * ==========================================================
  * LISTING CONTROLLER: Scalable Geospatial & Media Architecture
  * ==========================================================
  */
 
+let isSeededChecked = false;
+
 module.exports.index = async (req, res) => {
-    // Automatically seed if the database is empty (e.g. fresh production deployment)
-    const count = await Listing.countDocuments();
-    if (count === 0) {
-        await ensureSeeded();
+    // Check seed count once on process startup rather than on every request
+    if (!isSeededChecked) {
+        try {
+            const count = await Listing.countDocuments();
+            if (count < 40) {
+                await ensureSeeded();
+            }
+            isSeededChecked = true;
+        } catch (err) {
+            console.warn("Seed count check failed:", err.message);
+        }
     }
 
     let { category, search, lat, lng, distance, radius } = req.query;
     let filter = {};
 
-    // 1. Geospatial 2dsphere Query:
-    // Leverages MongoDB 2dsphere index to deliver sub-10ms location queries
     let isGeoSearch = false;
-    if (lat && lng && !isNaN(parseFloat(lat)) && !isNaN(parseFloat(lng))) {
+    let isFallbackGlobal = false;
+    const parsedLat = parseFloat(lat);
+    const parsedLng = parseFloat(lng);
+
+    if (!isNaN(parsedLat) && !isNaN(parsedLng)) {
         isGeoSearch = true;
-        const radiusMeters = Number(distance || radius) || 50000; // default 50km
+        // Default search radius of 1,000,000 meters (1,000 km) for regional stays
+        const radiusMeters = Number(distance || radius) || 1000000;
         filter.geometry = {
             $near: {
                 $geometry: {
                     type: "Point",
-                    coordinates: [parseFloat(lng), parseFloat(lat)]
+                    coordinates: [parsedLng, parsedLat]
                 },
                 $maxDistance: radiusMeters
             }
@@ -78,15 +102,58 @@ module.exports.index = async (req, res) => {
         ];
     }
 
-    const allListings = await Listing.find(filter);
+    let allListings = await Listing.find(filter);
+
+    // Intelligent Geospatial Fallback: If no listings within the radius,
+    // find the closest available stays worldwide using $near without $maxDistance!
+    if (isGeoSearch && allListings.length === 0) {
+        const fallbackFilter = {};
+        if (category && category.toLowerCase() !== "all") {
+            fallbackFilter.category = category.toLowerCase();
+        }
+        if (search && search.trim() !== "") {
+            const query = search.trim();
+            fallbackFilter.$or = [
+                { title: { $regex: query, $options: "i" } },
+                { location: { $regex: query, $options: "i" } },
+                { country: { $regex: query, $options: "i" } },
+                { category: { $regex: query, $options: "i" } }
+            ];
+        }
+        fallbackFilter.geometry = {
+            $near: {
+                $geometry: {
+                    type: "Point",
+                    coordinates: [parsedLng, parsedLat]
+                }
+            }
+        };
+        allListings = await Listing.find(fallbackFilter).limit(30);
+        isFallbackGlobal = true;
+    }
+
+    // Attach computed distanceKm when geo search is active
+    if (isGeoSearch && allListings.length > 0) {
+        allListings = allListings.map(item => {
+            const doc = item.toObject ? item.toObject() : { ...item };
+            if (doc.geometry && Array.isArray(doc.geometry.coordinates) && doc.geometry.coordinates.length === 2) {
+                const [itemLng, itemLat] = doc.geometry.coordinates;
+                doc.distanceKm = getDistanceKm(parsedLat, parsedLng, itemLat, itemLng);
+            }
+            return doc;
+        });
+    }
 
     res.render("listings/index.ejs", {
         allListings,
         activeCategory: category || "all",
         searchQuery: search || "",
-        geoCoords: isGeoSearch ? { lat, lng } : null
+        geoCoords: isGeoSearch ? { lat: parsedLat, lng: parsedLng } : null,
+        isFallbackGlobal,
+        searchRadiusKm: Number(distance || radius) ? Math.round(Number(distance || radius) / 1000) : 1000
     });
 };
+
 
 /**
  * High-Performance Geospatial JSON API Endpoint
