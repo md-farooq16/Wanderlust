@@ -150,7 +150,8 @@ module.exports.index = async (req, res) => {
         searchQuery: search || "",
         geoCoords: isGeoSearch ? { lat: parsedLat, lng: parsedLng } : null,
         isFallbackGlobal,
-        searchRadiusKm: Number(distance || radius) ? Math.round(Number(distance || radius) / 1000) : 1000
+        searchRadiusKm: Number(distance || radius) ? Math.round(Number(distance || radius) / 1000) : 1000,
+        mapToken: process.env.MAP_TOKEN
     });
 };
 

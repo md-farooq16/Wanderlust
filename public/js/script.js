@@ -98,8 +98,21 @@
     applyCurrency(savedCurrency);
   }
 
-  // 4. Wishlist Favorite Heart Toggle with LocalStorage
+  // 4. Wishlist Favorite Heart Toggle with LocalStorage & Dynamic Toast
   const wishlistKey = "wanderlust_wishlist_ids";
+  let toastTimer = null;
+
+  function showWishlistToast(message, isHearted) {
+    const toast = document.getElementById("wishlistToast");
+    if (!toast) return;
+    toast.innerHTML = `<i class="fa-solid ${isHearted ? 'fa-heart text-danger' : 'fa-heart-crack text-secondary'}"></i> <span>${message}</span>`;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove("show");
+    }, 2500);
+  }
+
   function getWishlist() {
     try {
       return JSON.parse(localStorage.getItem(wishlistKey)) || [];
@@ -131,10 +144,12 @@
           currentWishlist = currentWishlist.filter(item => item !== id);
           btn.classList.remove("is-liked");
           btn.innerHTML = '<i class="fa-regular fa-heart"></i>';
+          showWishlistToast("Removed from wishlist", false);
         } else {
           currentWishlist.push(id);
           btn.classList.add("is-liked");
           btn.innerHTML = '<i class="fa-solid fa-heart"></i>';
+          showWishlistToast("Saved to your wishlist!", true);
         }
         localStorage.setItem(wishlistKey, JSON.stringify(currentWishlist));
       });
@@ -142,30 +157,192 @@
   }
   initWishlist();
 
-  // 5. Category Filters Left / Right Scroll Controls
+  // 5. Category Filters Left / Right Scroll Controls with Gradient Fades
   const scrollContainer = document.getElementById("filtersScrollContainer");
   const scrollLeftBtn = document.getElementById("filterScrollLeft");
   const scrollRightBtn = document.getElementById("filterScrollRight");
+  const fadeLeft = document.getElementById("filtersFadeLeft");
+  const fadeRight = document.getElementById("filtersFadeRight");
+
+  function updateScrollButtons() {
+    if (!scrollContainer) return;
+    const scrollLeft = scrollContainer.scrollLeft;
+    const maxScroll = scrollContainer.scrollWidth - scrollContainer.clientWidth;
+
+    if (scrollLeftBtn) {
+      if (scrollLeft > 15) {
+        scrollLeftBtn.classList.add("is-visible");
+        if (fadeLeft) fadeLeft.style.opacity = "1";
+      } else {
+        scrollLeftBtn.classList.remove("is-visible");
+        if (fadeLeft) fadeLeft.style.opacity = "0";
+      }
+    }
+
+    if (scrollRightBtn) {
+      if (scrollLeft < maxScroll - 15) {
+        scrollRightBtn.classList.remove("is-hidden");
+        if (fadeRight) fadeRight.style.opacity = "1";
+      } else {
+        scrollRightBtn.classList.add("is-hidden");
+        if (fadeRight) fadeRight.style.opacity = "0";
+      }
+    }
+  }
 
   if (scrollContainer && scrollLeftBtn && scrollRightBtn) {
     scrollLeftBtn.addEventListener("click", () => {
-      scrollContainer.scrollBy({ left: -260, behavior: "smooth" });
+      scrollContainer.scrollBy({ left: -280, behavior: "smooth" });
     });
 
     scrollRightBtn.addEventListener("click", () => {
-      scrollContainer.scrollBy({ left: 260, behavior: "smooth" });
+      scrollContainer.scrollBy({ left: 280, behavior: "smooth" });
+    });
+
+    scrollContainer.addEventListener("scroll", updateScrollButtons, { passive: true });
+    window.addEventListener("resize", updateScrollButtons);
+    setTimeout(updateScrollButtons, 50);
+  }
+
+  // 6. Interactive Map View Toggle with Mapbox & Price Markers (Airbnb style)
+  const floatingMapBtn = document.getElementById("floatingMapBtn");
+  const mapWrapper = document.getElementById("listingsMapWrapper");
+  const gridContainer = document.getElementById("listingsGridContainer");
+  const mapBtnText = document.getElementById("mapBtnText");
+  const mapBtnIcon = document.getElementById("mapBtnIcon");
+  let mapInstance = null;
+  let mapMarkers = [];
+
+  function toggleMapView() {
+    if (!mapWrapper || !gridContainer) return;
+    const isMapVisible = !mapWrapper.classList.contains("d-none");
+
+    if (isMapVisible) {
+      // Switch back to Grid View
+      mapWrapper.classList.add("d-none");
+      gridContainer.classList.remove("d-none");
+      if (mapBtnText) mapBtnText.innerText = "Show Map";
+      if (mapBtnIcon) mapBtnIcon.className = "fa-solid fa-map";
+    } else {
+      // Switch to Map View
+      gridContainer.classList.add("d-none");
+      mapWrapper.classList.remove("d-none");
+      if (mapBtnText) mapBtnText.innerText = "Show List";
+      if (mapBtnIcon) mapBtnIcon.className = "fa-solid fa-list-ul";
+
+      if (!mapInstance) {
+        loadAndInitMap();
+      } else {
+        setTimeout(() => mapInstance.resize(), 100);
+      }
+      window.scrollTo({ top: 100, behavior: "smooth" });
+    }
+  }
+
+  function loadAndInitMap() {
+    if (typeof mapboxgl === "undefined") {
+      const cssLink = document.createElement("link");
+      cssLink.rel = "stylesheet";
+      cssLink.href = "https://api.mapbox.com/mapbox-gl-js/v3.15.0/mapbox-gl.css";
+      document.head.appendChild(cssLink);
+
+      const scriptTag = document.createElement("script");
+      scriptTag.src = "https://api.mapbox.com/mapbox-gl-js/v3.15.0/mapbox-gl.js";
+      scriptTag.onload = () => initMapboxListings();
+      document.head.appendChild(scriptTag);
+    } else {
+      initMapboxListings();
+    }
+  }
+
+  function initMapboxListings() {
+    if (typeof mapboxToken === "undefined" || !mapboxToken || typeof listingsData === "undefined" || !listingsData.length) {
+      return;
+    }
+
+    mapboxgl.accessToken = mapboxToken;
+
+    const validCoords = listingsData
+      .filter(l => l.geometry && Array.isArray(l.geometry.coordinates) && l.geometry.coordinates.length === 2)
+      .map(l => l.geometry.coordinates);
+
+    const defaultCenter = validCoords.length > 0 ? validCoords[0] : [77.2090, 28.6139];
+
+    mapInstance = new mapboxgl.Map({
+      container: "listingsMap",
+      style: "mapbox://styles/mapbox/streets-v12",
+      center: defaultCenter,
+      zoom: validCoords.length > 1 ? 4 : 9
+    });
+
+    mapInstance.addControl(new mapboxgl.NavigationControl(), "top-right");
+
+    renderMapMarkers();
+
+    if (validCoords.length > 1) {
+      const bounds = new mapboxgl.LngLatBounds();
+      validCoords.forEach(coord => bounds.extend(coord));
+      mapInstance.fitBounds(bounds, { padding: 60, maxZoom: 12 });
+    }
+  }
+
+  function renderMapMarkers() {
+    if (!mapInstance || typeof listingsData === "undefined") return;
+
+    mapMarkers.forEach(m => m.remove());
+    mapMarkers = [];
+
+    const currentCurrency = localStorage.getItem("wanderlust_currency") || "INR";
+    const config = rates[currentCurrency] || rates["INR"];
+    const isTax = taxSwitch ? taxSwitch.checked : false;
+
+    listingsData.forEach(listing => {
+      if (!listing.geometry || !Array.isArray(listing.geometry.coordinates) || listing.geometry.coordinates.length !== 2) {
+        return;
+      }
+
+      const basePrice = listing.price || 1000;
+      const finalPrice = isTax ? Math.round(basePrice * 1.18 * config.rate) : Math.round(basePrice * config.rate);
+      const priceText = `${config.symbol}${finalPrice.toLocaleString(config.locale)}`;
+
+      const el = document.createElement("div");
+      el.className = "mapbox-price-pill";
+      el.innerHTML = priceText;
+
+      const popupHtml = `
+        <div class="map-popup-card">
+          <img src="${listing.image || '/images/default.jpg'}" alt="${listing.title}">
+          <div class="map-popup-body">
+            <div class="map-popup-title">${listing.title}</div>
+            <div class="map-popup-location">${listing.location}, ${listing.country}</div>
+            <div class="map-popup-price">${priceText} <span style="font-size: 0.75rem; font-weight: normal; color: #64748b;">/ night</span></div>
+            <a href="/listings/${listing._id}" class="map-popup-btn">Reserve Stay</a>
+          </div>
+        </div>
+      `;
+
+      const popup = new mapboxgl.Popup({ offset: 18, closeButton: false }).setHTML(popupHtml);
+
+      const marker = new mapboxgl.Marker(el)
+        .setLngLat(listing.geometry.coordinates)
+        .setPopup(popup)
+        .addTo(mapInstance);
+
+      mapMarkers.push(marker);
     });
   }
 
-  // 6. Floating Map / List Toggle Button
-  const floatingMapBtn = document.getElementById("floatingMapBtn");
   if (floatingMapBtn) {
-    floatingMapBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      const firstCard = document.querySelector(".listing-card");
-      if (firstCard) {
-        firstCard.scrollIntoView({ behavior: "smooth" });
-      }
+    floatingMapBtn.addEventListener("click", toggleMapView);
+  }
+
+  // Update map markers if currency or tax switch changes
+  window.addEventListener("currencyChanged", () => {
+    if (mapInstance) renderMapMarkers();
+  });
+  if (taxSwitch) {
+    taxSwitch.addEventListener("change", () => {
+      if (mapInstance) renderMapMarkers();
     });
   }
 

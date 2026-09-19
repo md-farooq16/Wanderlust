@@ -247,25 +247,64 @@ body {
     justify-content: center;
     font-size: 0.75rem;
     color: #475569;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
     z-index: 10;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: opacity 0.25s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .filter-scroll-btn:hover {
-    background: #f8fafc;
+    background: #ffffff;
     color: #0f172a;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-    transform: translateY(-50%) scale(1.08);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    transform: translateY(-50%) scale(1.1);
 }
 
 .filter-scroll-btn.left {
-    left: 0;
+    left: 2px;
+    opacity: 0;
+    pointer-events: none;
 }
 
 .filter-scroll-btn.right {
+    right: 2px;
+    opacity: 1;
+}
+
+.filter-scroll-btn.is-visible {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+.filter-scroll-btn.is-hidden {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+.filters-fade-left {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 52px;
+    background: linear-gradient(to right, #ffffff 65%, rgba(255, 255, 255, 0));
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.filters-fade-right {
+    position: absolute;
     right: 0;
+    top: 0;
+    bottom: 0;
+    width: 52px;
+    background: linear-gradient(to left, #ffffff 65%, rgba(255, 255, 255, 0));
+    z-index: 5;
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 0.25s ease;
 }
 
 .filter-item {
@@ -610,4 +649,151 @@ body {
 
 #availabilityBox {
     transition: all 0.25s ease-in-out;
+}
+
+/* Instant Real-Time Booking Badge on Card */
+.badge-instant-tag {
+    font-size: 0.85rem;
+    padding: 2px 6px;
+    border-radius: 8px;
+    background: #fff1f2;
+    border: 1px solid #ffe4e6;
+    display: inline-flex;
+    align-items: center;
+    transition: transform 0.2s ease;
+}
+
+.badge-instant-tag:hover {
+    transform: scale(1.15);
+}
+
+/* Interactive Map View (Airbnb Style) */
+.listings-map-wrapper {
+    width: 100%;
+    margin-top: 0.5rem;
+    transition: all 0.3s ease-in-out;
+}
+
+.listings-full-map {
+    width: 100%;
+    height: 72vh;
+    min-height: 520px;
+    border-radius: 20px;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+}
+
+/* Mapbox Custom Price Markers (Airbnb Pill Design) */
+.mapbox-price-pill {
+    background: #ffffff;
+    color: #222222;
+    font-weight: 700;
+    font-size: 0.82rem;
+    padding: 5px 11px;
+    border-radius: 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.mapbox-price-pill:hover,
+.mapbox-price-pill.is-active {
+    background: #222222;
+    color: #ffffff;
+    transform: scale(1.12);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    z-index: 100;
+}
+
+/* Mapbox Popup Overrides */
+.mapboxgl-popup {
+    max-width: 280px !important;
+    z-index: 200;
+}
+
+.mapboxgl-popup-content {
+    border-radius: 16px !important;
+    padding: 0 !important;
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22) !important;
+    border: none !important;
+}
+
+.map-popup-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+.map-popup-card img {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+}
+
+.map-popup-body {
+    padding: 10px 14px 12px;
+}
+
+.map-popup-title {
+    font-weight: 700;
+    font-size: 0.88rem;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.map-popup-location {
+    font-size: 0.75rem;
+    color: #64748b;
+    margin-bottom: 6px;
+}
+
+.map-popup-price {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #0f172a;
+}
+
+.map-popup-btn {
+    display: block;
+    margin-top: 6px;
+    text-align: center;
+    background: var(--primary-gradient);
+    color: #ffffff !important;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Wishlist Dynamic Toast */
+.wishlist-toast {
+    position: fixed;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #1e293b;
+    color: #ffffff;
+    padding: 10px 22px;
+    border-radius: 30px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    z-index: 1050;
+    pointer-events: none;
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.wishlist-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
 }

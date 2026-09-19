@@ -3,6 +3,7 @@
 <!-- Filter Categories & Actions Section -->
 <div class="filters-container-wrapper mt-3 mb-4">
   <div class="filters-scroll-area">
+    <div class="filters-fade-left" id="filtersFadeLeft"></div>
     <button class="filter-scroll-btn left d-none d-md-flex" id="filterScrollLeft" aria-label="Scroll left">
       <i class="fa-solid fa-chevron-left"></i>
     </button>
@@ -59,6 +60,7 @@
     <button class="filter-scroll-btn right d-none d-md-flex" id="filterScrollRight" aria-label="Scroll right">
       <i class="fa-solid fa-chevron-right"></i>
     </button>
+    <div class="filters-fade-right" id="filtersFadeRight"></div>
   </div>
 
   <!-- Actions: Near Me (Geospatial 2dsphere) & Tax Switch -->
@@ -116,8 +118,13 @@
     </div>
   </div>
 <% } else { %>
+  <!-- Interactive Map View Container (Airbnb style) -->
+  <div id="listingsMapWrapper" class="listings-map-wrapper mb-5 d-none">
+    <div id="listingsMap" class="listings-full-map shadow-sm rounded-4"></div>
+  </div>
+
   <!-- Responsive Grid: 1 col on mobile, 2 on tablet, 3 on desktop, 4 on wide screen -->
-  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4 mb-5">
+  <div id="listingsGridContainer" class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4 mb-5">
     <% for (let listing of allListings) { %>
       <% 
         let cardImageUrl = listing.image ? listing.image.url : "";
@@ -175,11 +182,16 @@
 
               <p class="text-muted small mb-1 text-truncate"><%= listing.location %>, <%= listing.country %></p>
               
-              <p class="card-text text-dark mb-0">
-                <span class="price-val fw-bold" data-base-price="<%= listing.price %>">&#8377;<%= listing.price.toLocaleString("en-IN") %></span>
-                <span class="text-muted small"> / night</span>
-                <i class="tax-info small text-muted ms-1" style="display: none;">(+18% GST)</i>
-              </p>
+              <div class="card-text text-dark mb-0 d-flex align-items-center justify-content-between">
+                <div>
+                  <span class="price-val fw-bold" data-base-price="<%= listing.price %>">&#8377;<%= listing.price.toLocaleString("en-IN") %></span>
+                  <span class="text-muted small"> / night</span>
+                  <i class="tax-info small text-muted ms-1" style="display: none;">(+18% GST)</i>
+                </div>
+                <span class="badge-instant-tag" title="Instant Real-Time Booking Enabled">
+                  <i class="fa-solid fa-bolt text-danger"></i>
+                </span>
+              </div>
             </div>
           </a>
         </div>
@@ -189,9 +201,26 @@
 
   <!-- Floating "Show Map" Action Button -->
   <div class="floating-map-container">
-    <a href="/listings#filters" class="floating-map-btn" id="floatingMapBtn" title="Explore destination stays">
-      <span>Show Map</span>
-      <i class="fa-solid fa-map"></i>
-    </a>
+    <button type="button" class="floating-map-btn" id="floatingMapBtn" title="Explore destination stays on interactive map">
+      <span id="mapBtnText">Show Map</span>
+      <i id="mapBtnIcon" class="fa-solid fa-map"></i>
+    </button>
   </div>
+
+  <!-- Wishlist Floating Toast -->
+  <div id="wishlistToast" class="wishlist-toast"></div>
+
+  <script>
+    const mapboxToken = "<%= typeof mapToken !== 'undefined' && mapToken ? mapToken : '' %>";
+    const listingsData = <%- JSON.stringify(allListings.map(l => ({
+      _id: l._id,
+      title: l.title,
+      location: l.location,
+      country: l.country,
+      price: l.price,
+      image: l.image ? l.image.url : '',
+      geometry: l.geometry,
+      category: l.category
+    }))) %>;
+  </script>
 <% } %>
