@@ -188,10 +188,16 @@
               <input type="text" name="booking[guestPhone]" class="form-control form-control-sm" placeholder="Phone Number (for booking SMS)">
             </div>
 
-            <button type="submit" class="btn btn-danger w-100 py-2 fw-semibold fs-6 shadow-sm mb-3 reserve-btn">
-              <i class="fa-solid fa-lock me-1"></i> Reserve Now
+            <!-- Real-Time Availability Indicator Badge -->
+            <div id="availabilityBox" class="p-2 mb-3 rounded-3 text-center small fw-semibold bg-light border transition-all">
+              <i class="fa-solid fa-circle-check text-success me-1" id="availabilityIcon"></i>
+              <span id="availabilityText">Dates available for instant booking!</span>
+            </div>
+
+            <button type="submit" id="reserveBtn" class="btn btn-danger w-100 py-2 fw-semibold fs-6 shadow-sm mb-3 reserve-btn">
+              <i class="fa-solid fa-bolt me-1"></i> Reserve Now
             </button>
-            <p class="text-center text-muted small mb-3">You won't be charged yet</p>
+            <p class="text-center text-muted small mb-3">You won't be charged yet &middot; Instant confirmation</p>
 
             <!-- Price Breakdown Calculation -->
             <div class="price-breakdown small text-secondary">

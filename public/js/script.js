@@ -13,13 +13,25 @@
     }, false);
   });
 
-  // 2. Tax Switch Toggle Logic
+  // 2. Real-time Tax Switch Toggle Logic (Calculates true price with 18% GST)
   const taxSwitch = document.getElementById("taxSwitch");
   if (taxSwitch) {
     taxSwitch.addEventListener("change", () => {
+      const isTax = taxSwitch.checked;
+      const currentCurrency = localStorage.getItem("wanderlust_currency") || "INR";
+      const config = rates[currentCurrency] || rates["INR"];
+
+      document.querySelectorAll(".price-val").forEach(el => {
+        const basePrice = parseFloat(el.dataset.basePrice);
+        if (!isNaN(basePrice)) {
+          const finalNum = isTax ? Math.round(basePrice * 1.18 * config.rate) : Math.round(basePrice * config.rate);
+          el.innerHTML = `${config.symbol}${finalNum.toLocaleString(config.locale)}`;
+        }
+      });
+
       const taxInfoList = document.querySelectorAll(".tax-info");
       for (let info of taxInfoList) {
-        info.style.display = taxSwitch.checked ? "inline" : "none";
+        info.style.display = isTax ? "inline" : "none";
       }
     });
   }
@@ -44,13 +56,15 @@
       currencySelector.value = currencyCode;
     }
 
-    // Update listings cards prices on index
+    const isTax = taxSwitch ? taxSwitch.checked : false;
+
+    // Update listings cards prices on index in real-time
     const priceElements = document.querySelectorAll(".price-val");
     priceElements.forEach(el => {
       const basePrice = parseFloat(el.dataset.basePrice);
       if (!isNaN(basePrice)) {
-        const converted = Math.round(basePrice * config.rate);
-        el.innerHTML = `${config.symbol}${converted.toLocaleString(config.locale)}`;
+        const finalNum = isTax ? Math.round(basePrice * 1.18 * config.rate) : Math.round(basePrice * config.rate);
+        el.innerHTML = `${config.symbol}${finalNum.toLocaleString(config.locale)}`;
       }
     });
 

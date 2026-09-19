@@ -8,10 +8,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const inputTotalPrice = document.getElementById("inputTotalPrice");
     const breakdownNightsLabel = document.getElementById("breakdownNightsLabel");
     const nightlyRateSpan = document.getElementById("nightlyRate");
+    const availabilityBox = document.getElementById("availabilityBox");
+    const availabilityIcon = document.getElementById("availabilityIcon");
+    const availabilityText = document.getElementById("availabilityText");
+    const reserveBtn = document.getElementById("reserveBtn");
+    const bookingForm = document.getElementById("bookingForm");
 
     if (!checkInInput || !checkOutInput || !nightlyRateSpan) return;
 
-    // Set minimum check-in date to today
+    // Minimum dates setup
     const today = new Date();
     const tomorrow = new Date();
     tomorrow.setDate(today.getDate() + 1);
@@ -21,11 +26,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const formatDate = (date) => date.toISOString().split("T")[0];
 
     checkInInput.min = formatDate(today);
-    checkInInput.value = formatDate(tomorrow);
+    if (!checkInInput.value) checkInInput.value = formatDate(tomorrow);
 
     checkOutInput.min = formatDate(tomorrow);
-    checkOutInput.value = formatDate(dayAfterTomorrow);
+    if (!checkOutInput.value) checkOutInput.value = formatDate(dayAfterTomorrow);
 
+    let checkTimer = null;
+
+    // 1. Real-time Price Calculation
     function updateBookingCalculations() {
         const checkIn = new Date(checkInInput.value);
         const checkOut = new Date(checkOutInput.value);
@@ -45,14 +53,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (numNightsSpan) numNightsSpan.innerText = nights;
 
-        // Get currently active currency & conversion rate from global converter
+        // Active currency & conversion
         const currentCurrency = localStorage.getItem("wanderlust_currency") || "INR";
         const rates = {
             INR: { symbol: "₹", rate: 1 },
             USD: { symbol: "$", rate: 0.012 },
             EUR: { symbol: "€", rate: 0.011 },
             GBP: { symbol: "£", rate: 0.0095 },
-            AED: { symbol: "د.إ", rate: 0.044 },
+            AED: { symbol: "AED ", rate: 0.044 },
             CAD: { symbol: "CA$", rate: 0.016 }
         };
 
@@ -64,9 +72,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const taxes = subtotal * 0.18;
         const grandTotal = subtotal + taxes;
 
-        const formatCurr = (num) => {
-            return `${config.symbol}${Math.round(num).toLocaleString()}`;
-        };
+        const formatCurr = (num) => `${config.symbol}${Math.round(num).toLocaleString()}`;
 
         if (breakdownNightsLabel) {
             breakdownNightsLabel.innerHTML = `${formatCurr(convertedNightly)} x <span id="numNights">${nights}</span> ${nights === 1 ? 'night' : 'nights'}`;
@@ -75,12 +81,66 @@ document.addEventListener("DOMContentLoaded", () => {
         if (taxesAmountSpan) taxesAmountSpan.innerText = formatCurr(taxes);
         if (grandTotalAmountSpan) grandTotalAmountSpan.innerText = formatCurr(grandTotal);
 
-        // Store base INR total in hidden form input for database persistence
+        // Store base INR total in hidden form input for database integrity
         if (inputTotalPrice) {
             inputTotalPrice.value = Math.round(baseNightlyPrice * nights * 1.18);
         }
+
+        // Trigger real-time availability check
+        debouncedCheckAvailability();
     }
 
+    // 2. Real-time Live Availability Check against Backend API
+    function checkLiveAvailability() {
+        if (!availabilityBox || typeof listing === "undefined" || !listing._id) return;
+
+        const checkIn = checkInInput.value;
+        const checkOut = checkOutInput.value;
+
+        if (!checkIn || !checkOut) return;
+
+        availabilityBox.className = "p-2 mb-3 rounded-3 text-center small fw-semibold bg-light border transition-all text-secondary";
+        availabilityIcon.className = "fa-solid fa-spinner fa-spin me-1";
+        availabilityText.innerText = "Checking dates availability...";
+
+        fetch(`/bookings/api/availability/${listing._id}?checkIn=${checkIn}&checkOut=${checkOut}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.available) {
+                    availabilityBox.className = "p-2 mb-3 rounded-3 text-center small fw-semibold bg-success-subtle text-success border border-success-subtle transition-all";
+                    availabilityIcon.className = "fa-solid fa-circle-check me-1 text-success";
+                    availabilityText.innerText = data.message || "Dates available for instant booking!";
+                    if (reserveBtn) {
+                        reserveBtn.disabled = false;
+                        reserveBtn.classList.remove("opacity-50");
+                    }
+                } else {
+                    availabilityBox.className = "p-2 mb-3 rounded-3 text-center small fw-semibold bg-danger-subtle text-danger border border-danger-subtle transition-all";
+                    availabilityIcon.className = "fa-solid fa-circle-xmark me-1 text-danger";
+                    availabilityText.innerText = data.message || "Dates unavailable for this stay.";
+                    if (reserveBtn) {
+                        reserveBtn.disabled = true;
+                        reserveBtn.classList.add("opacity-50");
+                    }
+                }
+            })
+            .catch(() => {
+                availabilityBox.className = "p-2 mb-3 rounded-3 text-center small fw-semibold bg-light border text-muted";
+                availabilityIcon.className = "fa-solid fa-calendar-check me-1 text-secondary";
+                availabilityText.innerText = "Ready for instant booking";
+                if (reserveBtn) {
+                    reserveBtn.disabled = false;
+                    reserveBtn.classList.remove("opacity-50");
+                }
+            });
+    }
+
+    function debouncedCheckAvailability() {
+        clearTimeout(checkTimer);
+        checkTimer = setTimeout(checkLiveAvailability, 300);
+    }
+
+    // Event listeners for real-time changes
     checkInInput.addEventListener("change", () => {
         const nextDay = new Date(checkInInput.value);
         nextDay.setDate(nextDay.getDate() + 1);
@@ -93,8 +153,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     checkOutInput.addEventListener("change", updateBookingCalculations);
 
-    // Listen for currency changes
     window.addEventListener("currencyChanged", updateBookingCalculations);
 
+    // Initial calculation and availability check on page load
     updateBookingCalculations();
+
+    // 3. Instant reservation submission feedback
+    if (bookingForm && reserveBtn) {
+        bookingForm.addEventListener("submit", () => {
+            reserveBtn.disabled = true;
+            reserveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i> Confirming Reservation...';
+        });
+    }
 });

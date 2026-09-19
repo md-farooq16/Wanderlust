@@ -1,39 +1,37 @@
 <nav class="navbar navbar-expand-md bg-white border-bottom sticky-top shadow-sm py-2">
-  <div class="container-fluid px-3 px-md-4">
+  <div class="app-container d-flex align-items-center justify-content-between">
     <!-- Brand Logo and Name -->
-    <a class="navbar-brand d-flex align-items-center me-3" href="/listings">
+    <a class="navbar-brand d-flex align-items-center me-3 flex-shrink-0" href="/listings">
       <i class="fa-regular fa-compass brand-icon me-2"></i>
       <span class="brand-title">Wanderlust</span>
     </a>
 
-    <!-- Center Search Bar -->
-    <div class="navbar-nav search-bar-container d-none d-lg-block mx-auto">
-      <form action="/listings" method="GET" class="d-flex align-items-center search-form">
-        <div class="input-group search-input-group">
-          <input type="text" name="search" class="form-control search-input" placeholder="Search by city, country, or stay..." value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>">
-          <button class="btn search-btn" type="submit">
-            <i class="fa-solid fa-magnifying-glass"></i>
-          </button>
-        </div>
+    <!-- Center Search Bar (Desktop & Tablet) -->
+    <div class="search-bar-wrapper d-none d-md-flex align-items-center flex-grow-1 justify-content-center px-2">
+      <form action="/listings" method="GET" class="search-form-pill shadow-sm d-flex align-items-center">
+        <input type="text" name="search" class="search-input-field" placeholder="Search destinations, stays, cities..." value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>">
+        <button class="search-pill-btn" type="submit" aria-label="Search stays">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
       </form>
     </div>
 
     <!-- Mobile Toggler -->
-    <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+    <button class="navbar-toggler border-0 shadow-none ms-auto d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
 
-    <!-- Collapsible Menu -->
-    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+    <!-- Collapsible Menu / Right Navigation -->
+    <div class="collapse navbar-collapse flex-grow-0" id="navbarNavAltMarkup">
       <!-- Mobile search bar -->
-      <div class="d-lg-none my-2">
+      <div class="d-md-none my-2">
         <form action="/listings" method="GET" class="d-flex">
           <input type="text" name="search" class="form-control form-control-sm me-2" placeholder="Search stays..." value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>">
-          <button class="btn btn-sm btn-outline-danger" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+          <button class="btn btn-sm btn-danger" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
         </form>
       </div>
 
-      <div class="navbar-nav ms-auto align-items-md-center">
+      <div class="navbar-nav align-items-md-center">
         <!-- Currency Selector Dropdown -->
         <div class="nav-item me-md-2 my-1 my-md-0">
           <div class="currency-dropdown-wrap d-flex align-items-center">
@@ -49,12 +47,12 @@
           </div>
         </div>
 
-        <a class="nav-link px-2" href="/listings">Explore</a>
-        <a class="nav-link px-2" href="/listings/new">Host your home</a>
+        <a class="nav-link px-2 text-nowrap" href="/listings">Explore</a>
+        <a class="nav-link px-2 text-nowrap" href="/listings/new">Host your home</a>
 
         <% if(!currentUser){ %>
-          <a class="nav-link px-2" href="/login">Log In</a>
-          <a class="btn btn-danger btn-sm text-white ms-md-2 px-3 signup-btn" href="/signup">Sign Up</a>
+          <a class="nav-link px-2 text-nowrap" href="/login">Log In</a>
+          <a class="btn btn-danger btn-sm text-white ms-md-2 px-3 signup-btn text-nowrap" href="/signup">Sign Up</a>
         <% } %>
 
         <% if(currentUser){ %>
@@ -63,7 +61,7 @@
             <a class="nav-link dropdown-toggle d-flex align-items-center py-1 px-2 border rounded-pill user-menu-btn" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
               <i class="fa-solid fa-bars me-2 text-secondary"></i>
               <i class="fa-solid fa-circle-user text-dark fs-5"></i>
-              <span class="ms-2 fw-semibold d-none d-md-inline"><%= currentUser.username %></span>
+              <span class="ms-2 fw-semibold d-none d-lg-inline text-truncate" style="max-width: 110px;"><%= currentUser.username %></span>
             </a>
             <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
               <li class="dropdown-header">Signed in as <b><%= currentUser.username %></b></li>
